@@ -185,7 +185,10 @@ class SimpleSequencer : public BaseSequencer {
 
     virtual void on_tick(int tick) override;
 
-    virtual void on_loop(int tick) override {};
+    // super's on_loop() calls do_deferred_recomputes() at the appropriate time.
+    // virtual void on_loop(int tick) override {};
+
+    // these have no definition in super() so we need to give them a no-op here
     virtual void on_beat(int beat) override {};
     virtual void on_bar(int bar) override {};
     virtual void on_phrase(int phrase) override {};
