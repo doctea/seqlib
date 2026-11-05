@@ -69,7 +69,10 @@ class MIDIBaseOutput : public BaseOutput {
     
     int8_t note_number = NOTE_OFF, last_note_number = NOTE_OFF;
     int_fast8_t channel = 1;
-    int_fast8_t event_value_1, event_value_2, event_value_3, event_value_4 = -1;
+    int_fast8_t event_value_1 = 0;
+    int_fast8_t event_value_2 = 0;
+    int_fast8_t event_value_3 = 0;
+    int_fast8_t event_value_4 = 0;
     // event_value_1 = send a note on
     // event_value_2 = send a note off
     // event_value_3 = note value (0-127)
