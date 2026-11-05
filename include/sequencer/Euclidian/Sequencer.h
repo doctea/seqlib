@@ -9,14 +9,25 @@ class EuclidianSequencer : public SimpleSequencer
     #endif
     {
 
+    enum MutateEveryRule {
+        NEVER,
+        EVERY_TICK,
+        EVERY_STEP,
+        EVERY_BEAT,
+        EVERY_BAR,
+        EVERY_PHRASE
+    };
+
     int seed = 0;
     uint_fast8_t mutate_minimum_pattern = 0;
     uint_fast8_t mutation_count = DEFAULT_MUTATION_COUNT, effective_mutation_count = DEFAULT_MUTATION_COUNT;
     bool    reset_before_mutate = true, 
-            mutate_enabled = true, 
+            // mutate_enabled = true, 
             fills_enabled = true, 
             add_phrase_to_seed = true;
     //float global_density = 0.6666f;
+
+    EuclidianSequencer::MutateEveryRule mutate_every = EuclidianSequencer::EVERY_TICK;
 
     bool seed_locked = false;
     uint32_t last_locked_seed = 0;
@@ -107,13 +118,20 @@ class EuclidianSequencer : public SimpleSequencer
     }
 
     bool is_mutate_enabled() {
-        return this->mutate_enabled;
+        return this->get_mutate_every() != NEVER;
     }
-    void set_mutate_enabled(bool v = true) {
-        this->mutate_enabled = v;
+    MutateEveryRule get_mutate_every() {
+        return this->mutate_every;
+    }
+    void set_mutate_every(MutateEveryRule v = EuclidianSequencer::EVERY_TICK) {
+        this->mutate_every = v;
     }
     bool toggle_mutate_enabled() {
-        set_mutate_enabled(!is_mutate_enabled());
+        set_mutate_every(
+            is_mutate_enabled() ? 
+            EuclidianSequencer::NEVER : 
+            EuclidianSequencer::EVERY_TICK
+        );
         return is_mutate_enabled();
     }
 
@@ -191,10 +209,18 @@ class EuclidianSequencer : public SimpleSequencer
     }
 
     virtual void on_tick(int tick) override {
+
         #ifdef SEQLIB_MUTATE_EVERY_TICK
-            if (is_mutate_enabled()) {
-                uint_fast8_t tick_of_step = tick % TICKS_PER_STEP;
-                if (tick_of_step==(uint_fast8_t)(TICKS_PER_STEP-1)) {
+            bool should_mutate = 
+                this->mutate_every == EVERY_TICK
+                || (this->mutate_every == EVERY_STEP && is_bpm_on_sixteenth(tick, 1))
+                || (this->mutate_every == EVERY_BEAT && is_bpm_on_beat(tick, 1))
+                || (this->mutate_every == EVERY_BAR && is_bpm_on_bar(tick, 1))
+                || (this->mutate_every == EVERY_PHRASE && is_bpm_on_phrase(tick, 1));
+
+            if (should_mutate) {
+                // uint_fast8_t tick_of_step = tick % TICKS_PER_STEP;
+                // if (tick_of_step==(uint_fast8_t)(TICKS_PER_STEP-1)) {
                     for (uint_fast8_t i = 0 ; i < this->get_number_patterns() ; i++) {
                         if (!this->get_pattern(i)->is_locked()) {
                             //if (Serial) Serial.println("mutate every tick!");
@@ -202,7 +228,7 @@ class EuclidianSequencer : public SimpleSequencer
                             ((EuclidianPattern*)this->get_pattern(i))->mark_dirty();
                         }
                     }
-                }
+                // }
             }
         #endif
 
@@ -409,9 +435,13 @@ class EuclidianSequencer : public SimpleSequencer
                     SL_SCOPE_SCENE | SL_SCOPE_PROJECT
                 );
             }
+            // register_setting(
+            //     new VarSetting<bool>("Mutate Enabled", "Euclidian", &this->mutate_enabled),
+            //     SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow mutate enabled state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+            // );
             register_setting(
-                new VarSetting<bool>("Mutate Enabled", "Euclidian", &this->mutate_enabled),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow mutate enabled state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+                new VarSetting<MutateEveryRule>("Mutate Every", "Euclidian", &this->mutate_every),
+                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow mutate every state to be saved at scene or project level, since it's more of a preference setting than a performance setting
             );
             register_setting(
                 new VarSetting<bool>("Reset Before Mutate", "Euclidian", &this->reset_before_mutate),

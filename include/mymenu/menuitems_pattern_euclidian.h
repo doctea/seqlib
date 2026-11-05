@@ -256,10 +256,11 @@ class EuclidianPatternControl : public SubMenuItemBar {
         this->set_overlay_display(opened, pos);
 
         #ifdef ENABLE_STEP_DISPLAYS
-            uint16_t circle_y = 0;
+            // uint16_t circle_y = 0;
             if (this->circle_display!=nullptr) {
                 this->circle_display->available_height = finish_y - initial_y;   // tell the circle display how much vertical space it has to work with, so it can scale the circle size accordingly
-                circle_y = this->circle_display->display(pos, selected, opened);
+                // circle_y = 
+                this->circle_display->display(pos, selected, opened);
                 // Overlay the current effective (post-modulation) values in the circle center
                 if (this->pattern != nullptr) {
                     const uint_fast16_t cx = tft->width()/4;
