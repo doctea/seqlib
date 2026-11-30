@@ -1,3 +1,4 @@
+#include "shared_debug.h"
 #include <Arduino.h>
 //#include "Config.h"
 
@@ -15,14 +16,14 @@
         namespace Euclidian {
             // helpful debug function to decode the combine page option bitmask into human-readable form
             void decode_combine_page_option(CombinePageOption option) {
-                Serial.printf("combine page option bitmask: %i\n", option);
-                if (option & COMBINE_CIRCLE_WITH_GRID) Serial.println("- combining circle with grid");
-                if (option & COMBINE_LOCKS_WITH_CIRCLE) Serial.println("- combining locks with circle");
-                if (option & COMBINE_MUTATION_WITH_LOCKS) Serial.println("- combining mutation with locks");
-                if (option & COMBINE_MODULATION_WITH_MUTATION) Serial.println("- combining modulation with mutation");
-                if (option & COMBINE_PATTERN_MODULATION_WITH_PATTERN) Serial.println("- combining pattern modulation with pattern");
-                if (option & COMBINE_PATTERN_INCLUDE_SEPARATOR) Serial.println("- combining pattern include separator");
-                if (option & COMBINE_ANOTHER_OPTION) Serial.println("- combining another option");
+                Serial_printf("combine page option bitmask: %i\n", option);
+                if (option & COMBINE_CIRCLE_WITH_GRID) Serial_println("- combining circle with grid");
+                if (option & COMBINE_LOCKS_WITH_CIRCLE) Serial_println("- combining locks with circle");
+                if (option & COMBINE_MUTATION_WITH_LOCKS) Serial_println("- combining mutation with locks");
+                if (option & COMBINE_MODULATION_WITH_MUTATION) Serial_println("- combining modulation with mutation");
+                if (option & COMBINE_PATTERN_MODULATION_WITH_PATTERN) Serial_println("- combining pattern modulation with pattern");
+                if (option & COMBINE_PATTERN_INCLUDE_SEPARATOR) Serial_println("- combining pattern include separator");
+                if (option & COMBINE_ANOTHER_OPTION) Serial_println("- combining another option");
             }
         }
     #endif
@@ -54,23 +55,23 @@
     const int num_initial_arguments = sizeof(initial_arguments)/sizeof(arguments_t);
 
     void EuclidianSequencer::initialise_patterns() {
-        if (this->debug) Serial.printf("initialise_patterns() for %i patterns\n", this->get_number_patterns());
+        if (this->debug) Serial_printf("initialise_patterns() for %i patterns\n", this->get_number_patterns());
         for (uint_fast8_t i = 0 ; i < this->get_number_patterns() ; i++) {
             // assign appropriate default arguments to each pattern based on their labels in the initial_arguments array
 
-            if (this->debug) Serial.printf("initialise_patterns for pattern[% 2i/% 2i]...\n", i+1, this->get_number_patterns());
+            if (this->debug) Serial_printf("initialise_patterns for pattern[% 2i/% 2i]...\n", i+1, this->get_number_patterns());
 
             if (this->get_pattern(i)==nullptr) {
                 if (this->debug) {
-                    Serial.printf("\tWARNING: initialise_patterns for pattern[% 2i]: null pattern!\n", i);
-                    Serial.flush();
+                    Serial_printf("\tWARNING: initialise_patterns for pattern[% 2i]: null pattern!\n", i);
+                    Serial_flush();
                 }
                 continue;
             }
             BaseOutput *output = this->get_pattern(i)->get_output();
             if (output == nullptr) {
-                Serial.printf("\tWARNING: initialise_patterns for pattern[% 2i]: no output assigned to pattern\n", i);
-                Serial.flush();
+                Serial_printf("\tWARNING: initialise_patterns for pattern[% 2i]: no output assigned to pattern\n", i);
+                Serial_flush();
                 continue;
             }
 
@@ -78,8 +79,8 @@
             for (int args = 0 ; args < num_initial_arguments ; args++) {
                 if (output->matches_label(initial_arguments[args].associated_label)) {
                     if (this->debug) {
-                        Serial.printf("\tinitialise_patterns for pattern[% 2i]: found initial_arguments[% 2i] with label '%s' matched output label '%s'\n", i, args, initial_arguments[args].associated_label, output->label);
-                        Serial.flush();
+                        Serial_printf("\tinitialise_patterns for pattern[% 2i]: found initial_arguments[% 2i] with label '%s' matched output label '%s'\n", i, args, initial_arguments[args].associated_label, output->label);
+                        Serial_flush();
                     }
                     ((EuclidianPattern*)this->get_pattern(i))->set_default_arguments(&initial_arguments[args]);
                     found_assignment = true;
@@ -88,19 +89,19 @@
             }
 
             if (!found_assignment) {
-                Serial.printf("WARNING: initialise_patterns for pattern[% 2i]: no matching label found in initial_arguments[]\n", i);
+                Serial_printf("WARNING: initialise_patterns for pattern[% 2i]: no matching label found in initial_arguments[]\n", i);
                 // todo: maybe we should assign the corresponding default arguments to the pattern here?
                 ((EuclidianPattern*)this->get_pattern(i))->set_default_arguments();
             }
 
-            if (this->debug) Serial.flush();
+            if (this->debug) Serial_flush();
             
             //this->patterns[i]->set_default_arguments(&initial_arguments[i]);  // original straight 1-to-1 assignment
         }
 
         if (this->debug) { 
-            Serial.printf("Exiting initialise_patterns() for %i patterns\n", this->get_number_patterns());
-            Serial.flush();
+            Serial_printf("Exiting initialise_patterns() for %i patterns\n", this->get_number_patterns());
+            Serial_flush();
         }
     }
 #endif
@@ -325,22 +326,25 @@
             }
             menu->add(toggle);
 
-            Serial.printf("EuclidianSequencer::make_menu_items(): about to call create_menu_euclidian_mutation with bitmask = %i\n", combine_setting);    
+            Serial_printf("EuclidianSequencer::make_menu_items(): about to call create_menu_euclidian_mutation with bitmask = %i\n", combine_setting);
             this->create_menu_euclidian_mutation((CombinePageOption)combine_setting, group_name);
 
             // ask each pattern to add their menu pages
             for (unsigned int i = 0 ; i < this->get_number_patterns() ; i++) {
                 BasePattern *p = (BasePattern *)this->get_pattern(i);
                 
-                Serial.printf("EuclidianSequencer::make_menu_items(): adding controls for pattern %i (@%p)..\n", i, p);
-                Serial.flush();
+                Serial_printf("EuclidianSequencer::make_menu_items(): adding controls for pattern %i (@%p)..\n", i, p);
+                Serial_flush();
+                const int pages_before = menu->get_number_pages();
                 p->create_menu_items(menu, i, this, combine_setting, group_name);
-                Serial.printf("EuclidianSequencer::make_menu_items(): added controls for pattern %i\n", i);
-                Serial.flush();
+                if (menu->get_number_pages() > pages_before)
+                    p->menu_page = menu->get_page(pages_before);
+                Serial_printf("EuclidianSequencer::make_menu_items(): added controls for pattern %i\n", i);
+                Serial_flush();
             }
 
-            Serial.printf("EuclidianSequencer::make_menu_items(): finished adding pattern controls\n");
-            Serial.flush();
+            Serial_printf("EuclidianSequencer::make_menu_items(): finished adding pattern controls\n");
+            Serial_flush();
         }
 
         #include "LinkedList.h"
@@ -353,10 +357,10 @@
         void EuclidianSequencer::create_menu_euclidian_mutation(CombinePageOption combine_setting, const char *group_name) {
             if (combine_setting & COMBINE_MUTATION_WITH_LOCKS) {
                 // wtf why is this always combining even when the bit isn't set?!... is it something to do with the way the bitmask is being passed in or defined?
-                Serial.printf("EuclidianSequencer::create_menu_euclidian_mutation(): NOT ADDING PAGE (combining) adding mutation controls to 'Pattern locks' page, combine_setting bitmask = %i\n", combine_setting);
+                Serial_printf("EuclidianSequencer::create_menu_euclidian_mutation(): NOT ADDING PAGE (combining) adding mutation controls to 'Pattern locks' page, combine_setting bitmask = %i\n", combine_setting);
                 decode_combine_page_option(combine_setting);
             } else {
-                Serial.printf("EuclidianSequencer::create_menu_euclidian_mutation(): ADDING PAGE (not combining) adding mutation controls to 'Pattern locks' page, combine_setting bitmask = %i\n", combine_setting);
+                Serial_printf("EuclidianSequencer::create_menu_euclidian_mutation(): ADDING PAGE (not combining) adding mutation controls to 'Pattern locks' page, combine_setting bitmask = %i\n", combine_setting);
                 decode_combine_page_option(combine_setting);
                 menu->add_page("Mutation", YELLOW, false, group_name);
             }

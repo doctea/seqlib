@@ -1,5 +1,6 @@
 #pragma once
 
+#include "shared_debug.h"
 #include <Arduino.h>
 
 //#include "Config.h"
@@ -79,6 +80,7 @@ class BasePattern
         this->available_outputs = available_outputs;
     }
 
+    BaseOutput* find_output_by_name(const char* output_name) const;
     virtual void set_output_by_name(const char *output_name);
     virtual void set_output(BaseOutput *output) {
         this->output = output;
@@ -210,6 +212,8 @@ class BasePattern
     #endif
 
     #ifdef ENABLE_SCREEN
+        // first page this pattern's controls were put on, for "Go to" jumps (menu_jump.h)
+        page_t *menu_page = nullptr;
         virtual void create_menu_items(Menu *menu, int index, BaseSequencer *target_sequencer, int combine_pages = 0, const char *group_name = "Sequencer");
     #endif
 
@@ -252,7 +256,15 @@ class BasePattern
                     "output",
                     "BasePattern",
                     [this](const char *output_label) -> void { this->set_output_by_name(output_label); },
-                    [this]() -> const char * { return this->get_output_label(); }
+                    [this]() -> const char * { return this->get_output_label(); },
+                    [this](const char* value, SL_PreparedValue& prepared) -> bool {
+                        BaseOutput* selected = this->find_output_by_name(value);
+                        if (!selected && strcmp(value, "None") != 0) return false;
+                        return prepared.set(selected);
+                    },
+                    [this](const SL_PreparedValue& prepared) -> void {
+                        this->set_output(prepared.get<BaseOutput*>());
+                    }
                 ),
                 SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow pattern output to be saved at scene level, since it's more of a performance setting than a preference setting
             );
@@ -338,7 +350,7 @@ class SimplePattern : public BasePattern {
     virtual void process_step(int step) override {
         if (this->query_note_on_for_step(step)) {
             if (this->debug)
-                Serial.printf("\tprocess_step: %s doing trigger_on_for_step for step %u! (ticks=%6u, note_held=%i)\n", this->get_output_label(), step%STEPS_PER_BAR, ticks, this->note_held);
+                Debug_printf("\tprocess_step: %s doing trigger_on_for_step for step %u! (ticks=%6u, note_held=%i)\n", this->get_output_label(), step%STEPS_PER_BAR, ticks, this->note_held);
             if (!this->note_held)
                 this->trigger_on_for_step(step);
         }
@@ -381,18 +393,18 @@ class SimplePattern : public BasePattern {
         int step = BPM_GLOBAL_STEP_FROM_TICKS(ticks) % STEPS_PER_BAR;
 
         if (this->debug) {
-            Serial.printf("SimplePattern::process_tick for %s\n", this->get_output_label());
-            Serial.printf("\tstep=%i, step_of_pattern=%i, ticks=%6u, triggered_on_tick=%6u, current_duration=%i, note_held=%i\n", BPM_CURRENT_STEP_OF_SONG % STEPS_PER_BAR, step, ticks, triggered_on_tick, current_duration, this->note_held); Serial.flush();
+            Debug_printf("SimplePattern::process_tick for %s\n", this->get_output_label());
+            Debug_printf("\tstep=%i, step_of_pattern=%i, ticks=%6u, triggered_on_tick=%6u, current_duration=%i, note_held=%i\n", BPM_CURRENT_STEP_OF_SONG % STEPS_PER_BAR, step, ticks, triggered_on_tick, current_duration, this->note_held);
         }
         // Serial.printf("\tticks=%i, step_of_song=%i, step_of_pattern=%i\n", ticks, BPM_GLOBAL_STEP_FROM_TICKS(ticks), step);
 
         if (this->note_held && ((uint32_t)ticks >= triggered_on_tick + (this->current_duration) || (uint32_t)ticks < triggered_on_tick)) {
             if (this->debug) {
-                Serial.printf("\ttriggering trigger_off_for_step for step %i..\n", step); Serial.flush();
+                Debug_printf("\ttriggering trigger_off_for_step for step %i..\n", step);
             }
             this->trigger_off_for_step(step); // this->process_step_end(step);
             if (this->debug) {
-                Serial.printf("finished trigger_off_for_step for step %i\n", step); Serial.flush();
+                Debug_printf("finished trigger_off_for_step for step %i\n", step);
             }
         }
     }
@@ -454,6 +466,10 @@ class SimplePattern : public BasePattern {
             //snprintf(label, MENU_C_MAX, "%s: %s", )
             //return (String(this->label) + ": " + this->target->get_output_label()).c_str();
             return cached_label;
+        }
+
+        virtual page_t *get_jump_page() override {
+            return this->target->menu_page;
         }
     };
 #endif

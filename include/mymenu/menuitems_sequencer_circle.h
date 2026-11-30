@@ -1,5 +1,6 @@
 #pragma once
 
+#include "shared_debug.h"
 #include "sequencer/Base/Sequencer.h"
 
 #include "menuitems.h"
@@ -37,7 +38,7 @@ class CircleDisplay : public MenuItem {
         }
 
         void setup_coordinates() {
-            Debug_printf("CircleDisplay() setup_coordinates, tft width is %i\n", tft->width()); Serial.flush();
+            Debug_printf("CircleDisplay() setup_coordinates, tft width is %i\n", tft->width()); Serial_flush();
             //this->set_pattern(target_pattern);
             const size_t divisions = STEPS_PER_BAR;
             const float degrees_per_iter = 360.0 / divisions;
@@ -48,13 +49,13 @@ class CircleDisplay : public MenuItem {
                 Debug_printf("generating coordinate for position %i:\trad(sin()) is %f\n", i, radians(sin(i*degrees_per_iter*PI/180)));
                 coordinates_x[position] = (int)((float)dia * radians(cos(((float)i)*degrees_per_iter*PI/180.0)));
                 coordinates_y[position] = (int)((float)dia * radians(sin(((float)i)*degrees_per_iter*PI/180.0)));
-                Debug_printf("generating coordinate for position %i:\t[%i,%i]\n---\n", i, coordinates_x[i], coordinates_y[i]); Serial.flush();
+                Debug_printf("generating coordinate for position %i:\t[%i,%i]\n---\n", i, coordinates_x[i], coordinates_y[i]); Serial_flush();
                 position++;
                 position = position % divisions;
             }
             recalculate_needed = false;
             //this->set_sequencer(sequencer);
-            Debug_println("CircleDisplay() finished setup_coordinates"); Serial.flush();
+            Debug_println("CircleDisplay() finished setup_coordinates"); Serial_flush();
         }
 
         uint_fast16_t circle_center_y;      // calculated during first run and when time signature changes
@@ -67,14 +68,14 @@ class CircleDisplay : public MenuItem {
             const uint_fast16_t circle_center_x = tft_width_quartered;
 
             if (recalculate_needed || this->last_steps != STEPS_PER_BAR) {
-                Debug_printf("CircleDisplay() detected change in steps from %i to %i, recalculating coordinates\n", this->last_steps, STEPS_PER_BAR); Serial.flush();
+                Debug_printf("CircleDisplay() detected change in steps from %i to %i, recalculating coordinates\n", this->last_steps, STEPS_PER_BAR); Serial_flush();
                 setup_coordinates();
                 this->last_steps = STEPS_PER_BAR;
                 circle_center_y = 6 + pos.y + coordinates_y[STEPS_PER_BAR/2];
             }
 
             if (this->target_sequencer==nullptr) {
-                tft->println("No sequencer selected"); Serial.flush();
+                tft->println("No sequencer selected"); Serial_flush();
                 return tft->getCursorY();
             }
 

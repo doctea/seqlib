@@ -1,11 +1,12 @@
 #pragma once
 
+#include "shared_debug.h"
 #include "Euclidian.h"
 #include "Pattern.h"
 
 class EuclidianSequencer : public SimpleSequencer
     #ifdef ENABLE_STORAGE
-        , virtual public SHDynamic<34, 12>  
+        , virtual public SHDynamic<34, 13>
     #endif
     {
 
@@ -19,6 +20,8 @@ class EuclidianSequencer : public SimpleSequencer
     };
 
     int seed = 0;
+    uint32_t seed_identity = 0;
+    bool add_identity_to_seed = false;
     uint_fast8_t mutate_minimum_pattern = 0;
     uint_fast8_t mutation_count = DEFAULT_MUTATION_COUNT, effective_mutation_count = DEFAULT_MUTATION_COUNT;
     bool    reset_before_mutate = true, 
@@ -101,11 +104,9 @@ class EuclidianSequencer : public SimpleSequencer
             #endif
 
             //this->patterns[i]->global_density = &this->global_density;
-            if (this->debug && Serial) {
-                Serial.flush();
-            }
+            // if (this->debug) Serial_flush();
         }
-        if (this->debug && Serial) Serial.println("Exiting EuclidianSequencer constructor.");
+        if (this->debug) Debug_println("Exiting EuclidianSequencer constructor.");
     }
     virtual ~EuclidianSequencer() {};
 
@@ -175,17 +176,34 @@ class EuclidianSequencer : public SimpleSequencer
     }
     void set_euclidian_seed_lock(bool v = true) {
         if (!is_euclidian_seed_lock() && v)
-            this->last_locked_seed = get_euclidian_seed();
+            this->last_locked_seed = get_seed_phrase();
         this->seed_locked = v;
     }
+
+    uint32_t get_seed_phrase() const {
+        return seed_locked ? last_locked_seed : independent_progression
+            ? get_progression_tick() / TICKS_PER_PHRASE : (uint32_t)BPM_CURRENT_PHRASE;
+    }
     
+    void set_seed_identity(uint32_t identity) {
+        this->seed_identity = identity;
+    }
+    bool is_add_identity_enabled() {
+        return this->add_identity_to_seed;
+    }
+    void set_add_identity_enabled(bool enabled = true) {
+        this->add_identity_to_seed = enabled;
+    }
+
     int get_euclidian_seed() {
-        if (is_euclidian_seed_lock())
-            return this->last_locked_seed;
-        return seed + (is_add_phrase_enabled() ? BPM_CURRENT_PHRASE : 0);
+        const uint32_t seed_phrase = get_seed_phrase();
+        return (uint32_t)seed + (is_add_phrase_enabled() ? seed_phrase : 0u)
+            + (is_add_identity_enabled() ? seed_identity : 0u);
     }
     void set_euclidian_seed(int seed) {
-        this->seed = is_add_phrase_enabled() ? seed - BPM_CURRENT_PHRASE : seed;
+        const uint32_t seed_phrase = get_seed_phrase();
+        this->seed = (uint32_t)seed - (is_add_phrase_enabled() ? seed_phrase : 0u)
+            - (is_add_identity_enabled() ? seed_identity : 0u);
     }
     
     // tell all patterns what their default arguments are
@@ -315,6 +333,7 @@ class EuclidianSequencer : public SimpleSequencer
         if (fills_enabled && bar == BARS_PER_PHRASE - 1) {
             do_bar_fill(bar);
         }
+        if (independent_progression) do_deferred_recomputes();
     };
 
     virtual void on_phrase(int phrase) override {
@@ -450,6 +469,10 @@ class EuclidianSequencer : public SimpleSequencer
             register_setting(
                 new VarSetting<bool>("Add Phrase To Seed", "Euclidian", &this->add_phrase_to_seed),
                 SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow add phrase to seed state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+            );
+            register_setting(
+                new VarSetting<bool>("Add Identity To Seed", "Euclidian", &this->add_identity_to_seed),
+                SL_SCOPE_SCENE | SL_SCOPE_PROJECT
             );
             register_setting(
                 new VarSetting<bool>("Fills Enabled", "Euclidian", &this->fills_enabled),

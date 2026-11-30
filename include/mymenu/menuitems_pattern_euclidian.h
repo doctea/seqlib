@@ -166,7 +166,7 @@ class EuclidianPatternControl : public SubMenuItemBar {
         uint_fast16_t initial_y = pos.y;   // remember where we started drawing so we can use it to draw the Locked toggle in the top-left corner of the widget
 
         uint_fast16_t start_y = pos.y;        // y to start drawing at (just under header)
-        uint_fast16_t finish_y = pos.y;       // highest y that we finished drawing at
+        int_fast16_t finish_y = pos.y;       // highest y that we finished drawing at
 
         // draw all the sub-widgets
         //int width_per_item = this->tft->width() / (this->items->size() /*+1*/);

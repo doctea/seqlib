@@ -1,5 +1,6 @@
 #pragma once
 
+#include "shared_debug.h"
 #include "Euclidian.h"
 
 #define DENSITY_GROUP_NONE -1
@@ -27,7 +28,7 @@ class EuclidianPattern : public SimplePattern
     float *p_effective_density = nullptr;   // points to owning sequencer's per-instance effective density array
 
     void set_density_source(float *density, float *effective_density) {
-        Serial.printf("EuclidianPattern::set_density_source() density=%p, effective_density=%p\n", density, effective_density);
+        Serial_printf("EuclidianPattern::set_density_source() density=%p, effective_density=%p\n", density, effective_density);
         this->p_effective_density = effective_density;
     }
 
@@ -130,7 +131,7 @@ class EuclidianPattern : public SimplePattern
         this->used_arguments.effective_euclidian_density = this->get_global_density();
 
         if (initialised && 0==memcmp(&this->used_arguments, &this->last_arguments, sizeof(arguments_t))) {
-            if (Serial) { Serial.println("nothing changed, don't do anything"); Serial.flush(); }
+            Debug_println("nothing changed, don't do anything");
             // nothing changed, dont do anything
             return;
         }

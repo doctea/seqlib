@@ -1,3 +1,4 @@
+#include "shared_debug.h"
 #include "sequencer/Base/Sequencer.h"
 #include "sequencer/Base/Patterns.h"
 #include <debug.h>
@@ -32,10 +33,7 @@ void BaseSequencer::configure_pattern_output(int index, BaseOutput *output) {
         #ifdef ENABLE_SCREEN
             messages_log_add(message);
         #endif
-        if (Serial) {
-            Serial.printf("BaseSequencer::configure_pattern_output(%i, %p) gives %s\n", index, output, message.c_str()); 
-            Serial.flush();
-        }
+        Debug_printf("BaseSequencer::configure_pattern_output(%i, %p) gives %s\n", index, output, message.c_str());
         return;
     }
     SimplePattern *p = this->get_pattern(index);
@@ -58,7 +56,10 @@ void BaseSequencer::configure_pattern_output(int index, BaseOutput *output) {
             //Serial.printf("adding controls for pattern %i..\n", i);
             BasePattern *p = (BasePattern *)this->get_pattern(i);
 
+            const int pages_before = menu->get_number_pages();
             p->create_menu_items(menu, i, this, combine_pages, group_name);
+            if (menu->get_number_pages() > pages_before)
+                p->menu_page = menu->get_page(pages_before);
         }
     }
 #endif
@@ -86,13 +87,13 @@ int freeRam();
     void BaseSequencer::setup_saveable_settings() {
         ISaveableSettingHost::setup_saveable_settings();
 
-        if (Serial) Serial.printf("\n=== BaseSequencer::setup_saveable_settings() for sequencer %p aka %s with %i patterns, free ram is %u ...\n", this, this->get_path_segment(), this->get_number_patterns(), freeRam()); Serial.flush();
+        Serial_printf("\n=== BaseSequencer::setup_saveable_settings() for sequencer %p aka %s with %i patterns, free ram is %u ...\n", this, this->get_path_segment(), this->get_number_patterns(), freeRam()); Serial_flush();
         const size_t pattern_count = this->get_number_patterns();
         for (uint_fast8_t i = 0 ; i < pattern_count ; i++) {
             //if (Serial) Serial.printf("BaseSequencer::setup_saveable_settings() for pattern [%i/%i]...\n", i+1, pattern_count); Serial.flush();
             BasePattern *p = this->get_pattern(i);
             if (p==nullptr) {
-                if (Serial) Serial.printf("\tWARN: pattern %i is nullptr!\n", i); Serial.flush();
+                Serial_printf("\tWARN: pattern %i is nullptr!\n", i); Serial_flush();
                 continue;
             }
             // if (Serial) Serial.printf("    register_child(pattern[%u]) before: %u\n", (unsigned)i, freeRam());
@@ -100,25 +101,24 @@ int freeRam();
             p->add_saveable_settings(i);
             // if (Serial) Serial.printf("    register_child(pattern[%u]) after: %u\n", (unsigned)i, freeRam());
         }
-        if (Serial) Serial.printf("... BaseSequencer::setup_saveable_settings() done for sequencer %p, free ram is %u\n", this, freeRam()); Serial.flush();
+        Serial_printf("... BaseSequencer::setup_saveable_settings() done for sequencer %p, free ram is %u\n", this, freeRam()); Serial_flush();
         
-        if (Serial) 
-            Serial.printf("... BaseSequencer::setup_saveable_settings() after doing settings, free ram is %u\n\n", freeRam()); Serial.flush();
+        Serial_printf("... BaseSequencer::setup_saveable_settings() after doing settings, free ram is %u\n\n", freeRam()); Serial_flush();
 
         #ifdef ENABLE_PARAMETERS
             // register parameters for this output
-            if (Serial) Serial.printf("BaseSequencer::setup_saveable_settings() registering parameters for sequencer %p, free ram is %u\n", this, freeRam()); Serial_flush();
+            Serial_printf("BaseSequencer::setup_saveable_settings() registering parameters for sequencer %p, free ram is %u\n", this, freeRam()); Serial_flush();
             ParameterList *parameters = this->getParameters();
             if (parameters!=nullptr) {
                 for (auto* param : *parameters) {
                     register_child(param);
                 }
             }
-            if (Serial) Serial.printf("... BaseSequencer::setup_saveable_settings() done registering parameters for sequencer %p, free ram is %u\n", this, freeRam()); Serial_flush();
+            Serial_printf("... BaseSequencer::setup_saveable_settings() done registering parameters for sequencer %p, free ram is %u\n", this, freeRam()); Serial_flush();
         #endif
         
-        if (Serial) Serial.printf("=== BaseSequencer::setup_saveable_settings() done for sequencer  %p, free ram is %u\n\n", this, freeRam()); Serial.flush();
-        if (Serial) Serial.flush();
+        Serial_printf("=== BaseSequencer::setup_saveable_settings() done for sequencer  %p, free ram is %u\n\n", this, freeRam()); Serial_flush();
+        Serial_flush();
     }
 #endif
 

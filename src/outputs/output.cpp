@@ -1,3 +1,4 @@
+#include "shared_debug.h"
 #include "Drums.h"
 #include "outputs/output.h"
 #include "outputs/output_processor.h"
@@ -67,7 +68,7 @@ MIDIOutputProcessor *output_processor = nullptr;
 
 //FLASHMEM
 void setup_output(IMIDINoteAndCCTarget *output_target, MIDIOutputProcessor *processor) {
-    if (Serial) { Serial.println("setup_output.."); Serial_flush(); }
+    Serial_println("setup_output.."); Serial_flush();
     if (processor==nullptr) {
         processor = new FullDrumKitMIDIOutputProcessor(output_target);
     }
@@ -80,7 +81,7 @@ void setup_output(IMIDINoteAndCCTarget *output_target, MIDIOutputProcessor *proc
             output_processor->notify_harmony_changed(scale, chord);
         });
     #endif
-    if (Serial) { Serial.println("exiting setup_output"); Serial_flush(); }
+    Serial_println("exiting setup_output"); Serial_flush();
 }
 
 #ifdef ENABLE_PARAMETERS

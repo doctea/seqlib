@@ -11,6 +11,15 @@
         #include "mymenu/menuitems_harmony.h"
     #endif
 
+    // enable/disable toggle that can also "Go to" the output's own page
+    class OutputMultiToggleItem : public MultiToggleItemClass<BaseOutput> {
+        public:
+            using MultiToggleItemClass<BaseOutput>::MultiToggleItemClass;
+            virtual page_t *get_jump_page() override {
+                return this->target->menu_page;
+            }
+    };
+
     //FLASHMEM
     void MIDIOutputProcessor::create_menu_items(bool combine_pages, const char *page_name, const char *group_name) {
 
@@ -28,10 +37,14 @@
 
         unsigned int i = 0;
         for (auto* node : *this->nodes) {
+            const int pages_before = menu->get_number_pages();
             node->make_menu_items(menu, i, group_name);
             #ifdef ENABLE_PARAMETERS
                 node->make_parameter_menu_items(menu, i, C_WHITE, combine_pages, group_name);
             #endif
+            // the output's settings page, or its modulation page if it has no settings page
+            if (menu->get_number_pages() > pages_before)
+                node->menu_page = menu->get_page(pages_before);
 
             // add page to quickjump, so long as isn't itself
             if (quickjump) {
@@ -46,9 +59,14 @@
 
         menu->add_page(page_name, C_WHITE, false, group_name);
 
+        // outputs without a page of their own (eg MIDIDrumOutput) "Go to" their enable toggle
+        for (auto* output : *this->nodes)
+            if (output->menu_page == nullptr)
+                output->menu_page = menu->get_selected_page();
+
         ObjectMultiToggleColumnControl *toggle = new ObjectMultiToggleColumnControl(page_name, true, 3, false);
         for (auto* output : *this->nodes) {
-            MultiToggleItemClass<BaseOutput> *option = new MultiToggleItemClass<BaseOutput> (
+            OutputMultiToggleItem *option = new OutputMultiToggleItem (
                 output->label,
                 output,
                 &BaseOutput::set_enabled,

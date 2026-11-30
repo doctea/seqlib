@@ -6,6 +6,7 @@
     #define FLASHMEM
 #endif
 
+#include "shared_debug.h"
 #include "debug.h"
 #include <LinkedList.h>
 #include "../Base/Patterns.h"
@@ -33,7 +34,7 @@ class AntTrailPattern : public SimplePattern {
     }
 
     virtual void recalculate_pattern() {
-        Serial.printf("Recalculating AntTrailPattern..\n", ticks);
+        Serial_printf("Recalculating AntTrailPattern..\n", ticks);
 
         for (int i = 0 ; i < this->get_steps() ; i++) {
             float r = random(10000) / 10000.0f;

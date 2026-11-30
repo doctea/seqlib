@@ -1,17 +1,18 @@
 //#include "Config.h"
 
+#include "shared_debug.h"
 #include "sequencer/Base/Patterns.h"
 #include "outputs/base_outputs.h"
 
+BaseOutput* BasePattern::find_output_by_name(const char* output_name) const {
+    if (available_outputs)
+        for (auto* candidate : *available_outputs)
+            if (candidate->matches_label(output_name)) return candidate;
+    return nullptr;
+}
+
 void BasePattern::set_output_by_name(const char *output_name) {
-    if (this->available_outputs!=nullptr) {
-        for (auto* o : *this->available_outputs) {
-            if (o->matches_label(output_name)) {
-                this->set_output(o);
-                return;
-            }
-        }
-    }
+    if (auto* selected = find_output_by_name(output_name)) set_output(selected);
 }
 
 const char *BasePattern::get_output_label() {        
@@ -20,11 +21,12 @@ const char *BasePattern::get_output_label() {
     return "None";
 }
 
+
 void SimplePattern::trigger_on_for_step(int step) {
     this->triggered_on_step = step;
     this->triggered_on_tick = ticks;
     if (this->debug)
-        Serial.printf("SimplePattern::trigger_on_for_step: output=%s, step=%i, ticks=%6u, current_duration=(%i -> ", this->get_output_label(), step, ticks, this->current_duration);
+        Debug_printf("SimplePattern::trigger_on_for_step: output=%s, step=%i, ticks=%6u, previous_duration=%i\n", this->get_output_label(), step, ticks, this->current_duration);
     this->current_duration = this->get_tick_duration();
     #ifdef ENABLE_SHUFFLE
         if (this->is_shuffled()) {
@@ -48,7 +50,7 @@ void SimplePattern::trigger_on_for_step(int step) {
         }
     #endif
     if (this->debug)
-        Serial.printf("%i)\n", this->current_duration);
+        Debug_printf("SimplePattern::trigger_on_for_step: current_duration=%i\n", this->current_duration);
 
     if (this->output!=nullptr) {
         this->output->receive_event(1,0,-1,this->get_velocity());

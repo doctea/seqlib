@@ -1,6 +1,7 @@
 { 
 	"name": "seqlib",
 	"version": "0.3.11",
+	"dependencies": { "foundling": "*" },
 	"repository":
 	{
 		"type": "git",

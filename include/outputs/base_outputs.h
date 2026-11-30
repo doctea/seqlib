@@ -96,6 +96,10 @@ class BaseOutput : public ISequencerEventReceiver
     }
 
     #ifdef ENABLE_SCREEN
+        // first page this output's controls were put on, for "Go to" jumps (menu_jump.h);
+        // set by MIDIOutputProcessor::create_menu_items()
+        page_t *menu_page = nullptr;
+
         //FLASHMEM
         virtual void make_menu_items(Menu *menu, int index, const char *group_name = "Output nodes") {}
         //FLASHMEM

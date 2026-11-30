@@ -114,7 +114,7 @@ class MIDIOutputProcessor : public BaseOutputProcessor
             ++_i;
         }
         /*if (count>0) {
-            Serial.printf("sending combo note %i\n", count);
+            Debug_printf("sending combo note %i\n", count);
             midi->sendNoteOn(35 + count, 127, 1);
             //count = 35;
         }*/

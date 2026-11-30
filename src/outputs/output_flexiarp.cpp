@@ -1,5 +1,6 @@
 #ifdef ENABLE_SCALES
 
+#include "shared_debug.h"
 #include "outputs/output_flexiarp.h"
 #include "outputs/output_processor.h"
 
@@ -68,7 +69,7 @@
         }
 
         if (midi_settings_bar == nullptr) {
-            Serial.println("Error: could not find MIDI settings submenu to add degree setting to!");
+            Serial_println("Error: could not find MIDI settings submenu to add degree setting to!");
             midi_settings_bar = new SubMenuItemBar("MIDI settings");
         }
 

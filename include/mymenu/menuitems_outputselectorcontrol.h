@@ -282,6 +282,18 @@ class OutputSelectorControl : public SelectorControl<int_least16_t> {
         return true;
     }
 
+    // Select: go to the page of the highlighted output (opened) or the current one
+    virtual MenuJumpLink get_jump_link(bool opened) override {
+        BaseOutput *output = nullptr;
+        if (opened)
+            output = this->get_snapshot_output(this->selected_value_index);
+        else if (this->target_object != nullptr && this->getter_func != nullptr)
+            output = (this->target_object->*this->getter_func)();   // live value, even if changed elsewhere
+        else
+            output = this->get_snapshot_output(this->actual_value_index);
+        return MenuJumpLink(output != nullptr ? output->menu_page : nullptr);
+    }
+
     virtual bool button_select() override {
         //Serial.printf("button_select with selected_value_index %i\n", selected_value_index);
         //Serial.printf("that is available_values[%i] of %i\n", selected_value_index, available_values[selected_value_index]);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "shared_debug.h"
 #include <Arduino.h>
 
 #include "conductor.h"
@@ -81,14 +82,34 @@ class BaseSequencer
 
     virtual void release_outputs();
 
+    bool independent_progression = false;
+    bool progression_started = false;
+    uint32_t progression_tick = 0;
+
+    uint32_t get_progression_tick() const {
+        return independent_progression ? progression_tick : ticks;
+    }
+
+    void restart_progression(uint32_t position = 0) {
+        independent_progression = true;
+        progression_tick = position;
+        progression_started = false;
+    }
+
     // called every tick, call the appropriate callbacks for the current tick, step, beat, bar, and phrase
     //virtual void on_tick(int tick) = 0;
     virtual void on_tick(int tick) {
-        if (is_bpm_on_phrase(tick)) {
-            this->on_phrase(BPM_CURRENT_PHRASE);
+        if (independent_progression) {
+            if (progression_started) ++progression_tick;
+            progression_started = true;
         }
-        if (is_bpm_on_bar(tick)) {
-            this->on_bar(BPM_CURRENT_BAR_OF_PHRASE);
+        const uint32_t musical_tick = independent_progression ? progression_tick : (uint32_t)tick;
+        if (is_bpm_on_phrase(musical_tick)) {
+            this->on_phrase(independent_progression ? musical_tick / TICKS_PER_PHRASE : BPM_CURRENT_PHRASE);
+        }
+        if (is_bpm_on_bar(musical_tick)) {
+            this->on_bar(independent_progression ? (musical_tick % TICKS_PER_PHRASE) / TICKS_PER_BAR
+                : BPM_CURRENT_BAR_OF_PHRASE);
         }
         if (is_bpm_on_beat(tick)) {
             this->on_beat(BPM_CURRENT_BEAT_OF_BAR);
@@ -173,7 +194,7 @@ class SimpleSequencer : public BaseSequencer {
 
     virtual SimplePattern *get_pattern(unsigned int pattern) override {
         if (pattern >= this->get_number_patterns()) {
-            Serial.printf("SimpleSequencer#get_pattern(%i) out of bounds (size=%i)\n", pattern, this->get_number_patterns());
+            Warn_printf("SimpleSequencer#get_pattern(%u) out of bounds (size=%u)\n", pattern, (unsigned)this->get_number_patterns());
             return nullptr;
         }
         return (SimplePattern*)this->patterns->get(pattern);
