@@ -55,27 +55,19 @@ class EuclidianPatternControl : public SubMenuItemBar {
         #endif
 
         #ifdef ENABLE_OTHER_CONTROLS
-            //SubMenuItemBar *bar = new SubMenuItemBar("Arguments");
-            //Menu *bar = menu;
-            // Controls read/write default_arguments so that edits are immediately 'stored'.
-            // arguments is kept in sync so that the ProxyParameter modulation system has the correct base.
-            // The post-modulation effective values (last_arguments) are displayed in the circle center.
-            this->add(new LambdaNumberControl<int8_t> ("Steps",
-                [=](int8_t v) -> void { pattern->default_arguments.steps = v; pattern->arguments.steps = v; pattern->mark_dirty(); },
-                [=]() -> int8_t { return pattern->default_arguments.steps; },
-                nullptr, 1, TIME_SIG_MAX_STEPS_PER_BAR, true, true));
-            this->add(new LambdaNumberControl<int8_t> ("Pulses",
-                [=](int8_t v) -> void { pattern->default_arguments.pulses = v; pattern->arguments.pulses = v; pattern->mark_dirty(); },
-                [=]() -> int8_t { return pattern->default_arguments.pulses; },
-                nullptr, 0, TIME_SIG_MAX_STEPS_PER_BAR, true, true));
-            this->add(new LambdaNumberControl<int8_t> ("Rotation",
-                [=](int8_t v) -> void { pattern->default_arguments.rotation = v; pattern->arguments.rotation = v; pattern->mark_dirty(); },
-                [=]() -> int8_t { return pattern->default_arguments.rotation; },
-                nullptr, 1, TIME_SIG_MAX_STEPS_PER_BAR, true, true));
-            this->add(new LambdaNumberControl<int8_t> ("Duration",  // minimum duration needs to be 2, otherwise can end up with note ons getting missed by usb_teensy_clocker!
-                [=](int8_t v) -> void { pattern->default_arguments.duration = v; pattern->arguments.duration = v; pattern->mark_dirty(); },
-                [=]() -> int8_t { return pattern->default_arguments.duration; },
-                nullptr, MINIMUM_DURATION, TICKS_PER_BAR, true, true));
+			for (size_t index = 0; index < pattern->get_direct_control_count(); ++index) {
+				const DirectControl* control = pattern->get_direct_control(index);
+				this->add(new LambdaNumberControl<int>(
+					control->label,
+					[pattern, control](int value) { control->set(*pattern, value); },
+					[pattern, control]() { return static_cast<int>(control->get(*pattern)); },
+					nullptr,
+					static_cast<int>(control->minimum(*pattern)),
+					static_cast<int>(control->maximum(*pattern)),
+					true,
+					true
+				));
+			}
 
             // choose global density channel to use
             this->add(new LambdaNumberControl<int8_t> (

@@ -2,10 +2,12 @@
 
 #include "shared_debug.h"
 #include "Euclidian.h"
+#include "direct_controls.h"
+#include <cstdint>
 
 #define DENSITY_GROUP_NONE -1
 
-class EuclidianPattern : public SimplePattern
+class EuclidianPattern : public SimplePattern, public DirectControlHost
     #ifdef ENABLE_STORAGE
         , virtual public SHDynamic<3, 10>
     #endif
@@ -107,6 +109,11 @@ class EuclidianPattern : public SimplePattern
             this->global_density_group = DENSITY_GROUP_NONE;
     }
 
+    static constexpr size_t direct_control_count = 4;
+    size_t get_direct_control_count() const override { return direct_control_count; }
+    const DirectControl* get_direct_control(size_t index) const override;
+    const char* get_direct_control_host_label() override { return this->get_output_label(); }
+
     // Mark this pattern as needing a make_euclid() call, to be serviced later from loop() rather than the ISR.
     void mark_dirty() {
         needs_recompute = true;
@@ -114,7 +121,9 @@ class EuclidianPattern : public SimplePattern
 
     // Call from loop() (outside the ISR) to apply any pending make_euclid() recompute.
     void do_deferred_recompute() {
-        if (needs_recompute) {
+        // todo: i think that is_locked shouldn't prevent deferred recompute; essentially we just want to lock mutation or direct edits,
+        //while allowing modulation to still work.
+        if (needs_recompute && !this->is_locked()) {
             needs_recompute = false;
             make_euclid();
         }
@@ -359,3 +368,66 @@ class EuclidianPattern : public SimplePattern
     #endif
 
 };
+
+// Edits the saved base argument; when pattern ProxyParameters exist they carry it into used_arguments.
+class EuclidianArgumentControl : public TypedDirectControl<EuclidianPattern, int> {
+public:
+	int_fast8_t arguments_t::*member;
+	int minimum_argument;
+
+	EuclidianArgumentControl(
+		const char* key,
+		const char* label,
+		int_fast8_t arguments_t::*member,
+		int minimum_argument
+	) : TypedDirectControl(key, label), member(member), minimum_argument(minimum_argument) {}
+
+	int get_value(const EuclidianPattern& pattern) const override {
+		return pattern.default_arguments.*member;
+	}
+
+	void set_value(EuclidianPattern& pattern, int value) const override {
+		const int_fast8_t narrowed = static_cast<int_fast8_t>(value);
+		pattern.default_arguments.*member = narrowed;
+		pattern.arguments.*member = narrowed;
+		#if !defined(ENABLE_PARAMETERS) || defined(SEQLIB_DISABLE_PATTERN_EUCLIDIAN_PARAMETERS)
+			pattern.used_arguments.*member = narrowed;
+		#endif
+		pattern.mark_dirty();
+	}
+
+	int minimum_value(const EuclidianPattern&) const override { return minimum_argument; }
+	int maximum_value(const EuclidianPattern&) const override { return TIME_SIG_MAX_STEPS_PER_BAR; }
+};
+
+class EuclidianDurationControl : public EuclidianArgumentControl {
+public:
+	using EuclidianArgumentControl::EuclidianArgumentControl;
+
+	int maximum_value(const EuclidianPattern&) const override {
+		const int bar_ticks = TICKS_PER_BAR;
+		if (bar_ticks < INT8_MAX)
+			return bar_ticks;
+		return INT8_MAX;
+	}
+
+	void format_value(const DirectControlHost&, double value, char* buffer, size_t capacity) const override {
+		if (buffer != nullptr && capacity > 0)
+			snprintf(buffer, capacity, "%d ticks", static_cast<int>(value));
+	}
+};
+
+inline const DirectControl* EuclidianPattern::get_direct_control(size_t index) const {
+	static const EuclidianArgumentControl steps("steps", "Steps", &arguments_t::steps, 1);
+	static const EuclidianArgumentControl pulses("pulses", "Pulses", &arguments_t::pulses, 0);
+	static const EuclidianArgumentControl rotation("rotation", "Rotation", &arguments_t::rotation, 1);
+	static const EuclidianDurationControl duration(
+		"duration", "Duration", &arguments_t::duration, MINIMUM_DURATION
+	);
+	static const DirectControl* const controls[direct_control_count] = {
+		&steps, &pulses, &rotation, &duration
+	};
+	if (index >= direct_control_count)
+		return nullptr;
+	return controls[index];
+}
