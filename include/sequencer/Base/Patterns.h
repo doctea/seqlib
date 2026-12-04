@@ -52,6 +52,9 @@ class BasePattern
     uint8_t steps = MAX_STEPS;
     bool note_held = false;
     bool locked = false;
+    // When locked: false = "freeze" (no mutation, no modulation; the original meaning of lock),
+    // true = "lock" (no mutation or edits, but modulation still changes the pattern).
+    bool lock_allows_modulation = false;
 
     #ifdef ENABLE_SHUFFLE
         uint8_t shuffle_track = 0;
@@ -181,6 +184,17 @@ class BasePattern
         return is_locked();
     }
 
+    virtual void set_lock_allows_modulation(bool v) {
+        this->lock_allows_modulation = v;
+    }
+    virtual bool get_lock_allows_modulation() {
+        return this->lock_allows_modulation;
+    }
+    // Locked with modulation held as well: nothing about the pattern changes.
+    virtual bool is_frozen() {
+        return this->is_locked() && !this->lock_allows_modulation;
+    }
+
     #ifdef ENABLE_SHUFFLE
         virtual void set_shuffle_track(uint8_t v) {
             this->shuffle_track = v;
@@ -240,8 +254,12 @@ class BasePattern
                 SL_SCOPE_SCENE  // allow pattern length to be saved at scene level, since it's more of a performance setting than a preference setting
             );
             register_setting(
-                new VarSetting<bool>("locked", "BasePattern", &this->locked), 
+                new VarSetting<bool>("locked", "BasePattern", &this->locked),
                 SL_SCOPE_SCENE  // allow locked state to be saved at scene level, since it's more of a performance setting than a preference setting
+            );
+            register_setting(
+                new VarSetting<bool>("lock_allows_modulation", "BasePattern", &this->lock_allows_modulation),
+                SL_SCOPE_SCENE
             );
 
             #ifdef ENABLE_SHUFFLE

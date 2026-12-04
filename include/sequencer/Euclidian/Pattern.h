@@ -120,18 +120,31 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
     }
 
     // Call from loop() (outside the ISR) to apply any pending make_euclid() recompute.
+    // A frozen pattern holds its recompute until it is unlocked; a locked (not frozen) one still
+    // recomputes, so modulation keeps applying on top of its locked base values.
     void do_deferred_recompute() {
-        // todo: i think that is_locked shouldn't prevent deferred recompute; essentially we just want to lock mutation or direct edits,
-        //while allowing modulation to still work.
-        if (needs_recompute && !this->is_locked()) {
+        if (needs_recompute && !this->is_frozen()) {
             needs_recompute = false;
             make_euclid();
         }
     }
 
+    // Set by direct edits made while locked: they only change the saved values until unlock.
+    bool edited_while_locked = false;
+
+    virtual void set_locked(bool v = true) override {
+        const bool unlocking = this->is_locked() && !v;
+        SimplePattern::set_locked(v);
+        if (unlocking && this->edited_while_locked) {
+            this->edited_while_locked = false;
+            this->set_arguments(&this->default_arguments);
+            this->mark_dirty();
+        }
+    }
+
     FLASHMEM
     virtual void make_euclid(bool force = false) {
-        if (!force && this->is_locked()) {
+        if (!force && this->is_frozen()) {
             //if (Serial) { Serial.println("pattern is locked, skipping make_euclid"); Serial.flush(); }
             return;
         }
@@ -236,9 +249,9 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
     }
 
     virtual int8_t get_effective_steps() override {
-        // When locked, return the step count that make_euclid() last actually computed,
+        // When frozen, return the step count that make_euclid() last actually computed,
         // not the (possibly modulation-modified) used_arguments.steps.
-        return this->is_locked() ? this->last_arguments.steps : this->used_arguments.steps;
+        return this->is_frozen() ? this->last_arguments.steps : this->used_arguments.steps;
         // TODO: i think this is where we want to hook in the 'polymeter reset' mode, so 
         // that the sequencer only modulos around the first X steps of the pattern, rather than the full length;
         // but so that make_euclid still computes the full pattern length.
@@ -289,8 +302,8 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
     }
 
     virtual int8_t get_tick_duration() override {
-        // When locked, use the duration that was last actually applied by make_euclid().
-        const int8_t dur = this->is_locked() ? this->last_arguments.duration : this->used_arguments.duration;
+        // When frozen, use the duration that was last actually applied by make_euclid().
+        const int8_t dur = this->is_frozen() ? this->last_arguments.duration : this->used_arguments.duration;
         if (dur<=0) {
             // @@TODO: solve this, as it still happens...
             //Serial.printf("EuclidianPattern::get_tick_duration got a negative duration!: dur=%i, locked is %i\n", dur, this->is_locked());
@@ -389,6 +402,11 @@ public:
 	void set_value(EuclidianPattern& pattern, int value) const override {
 		const int_fast8_t narrowed = static_cast<int_fast8_t>(value);
 		pattern.default_arguments.*member = narrowed;
+		// While locked (or frozen) only the saved value changes; it is applied when the pattern is unlocked.
+		if (pattern.is_locked()) {
+			pattern.edited_while_locked = true;
+			return;
+		}
 		pattern.arguments.*member = narrowed;
 		#if !defined(ENABLE_PARAMETERS) || defined(SEQLIB_DISABLE_PATTERN_EUCLIDIAN_PARAMETERS)
 			pattern.used_arguments.*member = narrowed;
