@@ -28,6 +28,11 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
 
     int8_t global_density_group = DENSITY_GROUP_NONE;
     float *p_effective_density = nullptr;   // points to owning sequencer's per-instance effective density array
+    float *p_effective_master_density = nullptr;    // owning sequencer's master multiplier for all groups
+
+    void set_master_density_source(float *effective_master_density) {
+        this->p_effective_master_density = effective_master_density;
+    }
 
     void set_density_source(float *density, float *effective_density) {
         Serial_printf("EuclidianPattern::set_density_source() density=%p, effective_density=%p\n", density, effective_density);
@@ -97,7 +102,11 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
             return DEFAULT_DENSITY;
         if (this->p_effective_density == nullptr)
             return DEFAULT_DENSITY;
-        return this->p_effective_density[this->global_density_group % NUM_GLOBAL_DENSITY_GROUPS];
+        float density = this->p_effective_density[this->global_density_group % NUM_GLOBAL_DENSITY_GROUPS];
+        // the master multiplier scales every group, keeping their proportions
+        if (this->p_effective_master_density != nullptr)
+            density *= *this->p_effective_master_density;
+        return density;
     }
     virtual int8_t get_global_density_group() {
         return this->global_density_group;

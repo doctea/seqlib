@@ -138,8 +138,17 @@
             // ));
         }
 
+        // scales all density groups together, keeping their proportions
+        parameters->add(new ProxyParameter<float>(
+            "Master density",
+            &this->master_density,
+            &this->effective_master_density,
+            0.0f,
+            1.0f
+        ));
+
         parameters->add(new ProxyParameter<uint_fast8_t>(
-            "Mutation amount", 
+            "Mutation amount",
             &this->mutation_count,
             &this->effective_mutation_count,
             MINIMUM_MUTATION_COUNT,

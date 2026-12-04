@@ -40,6 +40,10 @@ class EuclidianSequencer : public SimpleSequencer
     float *effective_instance_density;
     uint8_t number_density_groups = NUM_GLOBAL_DENSITY_GROUPS;
 
+    // Multiplies every group's density, keeping their proportions (1 = groups as set).
+    float master_density = 1.0f;
+    float effective_master_density = 1.0f;
+
     #ifdef ENABLE_PARAMETERS
         ParameterList *seq_parameters = nullptr;
     #endif
@@ -94,6 +98,7 @@ class EuclidianSequencer : public SimpleSequencer
             #endif
             this->add_pattern(p);
             p->set_density_source(this->instance_density, this->effective_instance_density);
+            p->set_master_density_source(&this->effective_master_density);
 
             #ifdef ENABLE_SHUFFLE
                 // for testing shuffled, make every other pattern shuffled
@@ -450,10 +455,14 @@ class EuclidianSequencer : public SimpleSequencer
                 char label[32];
                 snprintf(label, sizeof(label), "Global Density %d", i);
                 register_setting(
-                    new VarSetting<float>(label, "Euclidian", &this->instance_density[i]), 
+                    new VarSetting<float>(label, "Euclidian", &this->instance_density[i]),
                     SL_SCOPE_SCENE | SL_SCOPE_PROJECT
                 );
             }
+            register_setting(
+                new VarSetting<float>("Master Density", "Euclidian", &this->master_density),
+                SL_SCOPE_SCENE | SL_SCOPE_PROJECT
+            );
             // register_setting(
             //     new VarSetting<bool>("Mutate Enabled", "Euclidian", &this->mutate_enabled),
             //     SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow mutate enabled state to be saved at scene or project level, since it's more of a preference setting than a performance setting
