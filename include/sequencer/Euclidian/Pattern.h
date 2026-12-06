@@ -105,7 +105,7 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
         float density = this->p_effective_density[this->global_density_group % NUM_GLOBAL_DENSITY_GROUPS];
         // the master multiplier scales every group, keeping their proportions
         if (this->p_effective_master_density != nullptr)
-            density *= *this->p_effective_master_density;
+            density *= euclidian_master_density_factor(*this->p_effective_master_density);
         return density;
     }
     virtual int8_t get_global_density_group() {

@@ -138,7 +138,7 @@
             // ));
         }
 
-        // scales all density groups together, keeping their proportions
+        // scales all density groups together, keeping their proportions: centre = as set, left = x0, right = x1.5
         parameters->add(new ProxyParameter<float>(
             "Master density",
             &this->master_density,

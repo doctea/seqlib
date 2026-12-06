@@ -26,6 +26,18 @@ class Menu;
     #define NUM_GLOBAL_DENSITY_GROUPS 4
 #endif
 
+// Master density knob position (0-1) as a multiplier for every density group:
+// fully left = x0, centre (0.5) = x1 (the groups as set), fully right = x1.5. Each half is linear.
+inline float euclidian_master_density_factor(float normal) {
+    if (normal <= 0.0f)
+        return 0.0f;
+    if (normal < 0.5f)
+        return normal * 2.0f;
+    if (normal > 1.0f)
+        normal = 1.0f;
+    return 1.0f + (normal - 0.5f);
+}
+
 #define MINIMUM_MUTATION_COUNT 0
 #define MAXIMUM_MUTATION_COUNT 8
 #define DEFAULT_MUTATION_COUNT 3

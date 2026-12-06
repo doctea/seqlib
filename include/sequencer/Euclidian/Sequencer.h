@@ -40,9 +40,10 @@ class EuclidianSequencer : public SimpleSequencer
     float *effective_instance_density;
     uint8_t number_density_groups = NUM_GLOBAL_DENSITY_GROUPS;
 
-    // Multiplies every group's density, keeping their proportions (1 = groups as set).
-    float master_density = 1.0f;
-    float effective_master_density = 1.0f;
+    // Master density knob position (0-1, centre = groups as set); see euclidian_master_density_factor().
+    // It multiplies every group's density, keeping their proportions.
+    float master_density = 0.5f;
+    float effective_master_density = 0.5f;
 
     #ifdef ENABLE_PARAMETERS
         ParameterList *seq_parameters = nullptr;
@@ -174,6 +175,11 @@ class EuclidianSequencer : public SimpleSequencer
     }
     void set_add_phrase_enabled(bool v = true) {
         this->add_phrase_to_seed = v;
+    }
+
+    // The master multiplier as set (ignoring modulation), e.g. for showing it on knobs.
+    float get_master_density_factor() const {
+        return euclidian_master_density_factor(this->master_density);
     }
 
     bool is_euclidian_seed_lock() {
