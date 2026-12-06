@@ -26,7 +26,7 @@
                 char label[MENU_C_MAX];
                 snprintf(label, MENU_C_MAX, "Shuffle %i", i);
                 SubMenuItemBar *submenu = new DualMenuItem(label, false, true, 48);
-                submenu->add(new LambdaNumberControl<float>("Amount", [=](float v) -> void { shuffle_pattern_wrapper[i]->set_amount(v); shuffle_pattern_wrapper[i]->update_target(); }, [=]() -> float { return shuffle_pattern_wrapper[i]->get_amount(); }, nullptr, 0.0f, 1.0f, true, true));
+                submenu->add(new LambdaNumberControl<float>("Amount", [=](float v) -> void { shuffle_pattern_wrapper[i]->set_amount(v); shuffle_pattern_wrapper[i]->update_target(); }, [=]() -> float { return shuffle_pattern_wrapper[i]->get_amount(); }, nullptr, -1.0f, 1.0f, true, true));
                 //submenu->add(new LambdaToggleControl("Active", [=](bool v) -> void { shuffle_pattern_wrapper[i]->set_active(v); shuffle_pattern_wrapper[i]->update_target(); }, [=]() -> bool { return shuffle_pattern_wrapper[i]->is_active(); }));
                 submenu->add(new ShufflePatternEditorControl((const char*)label, shuffle_pattern_wrapper[i]));
                 menu->add(submenu);
@@ -54,19 +54,24 @@
             for (size_t i = 0 ; i < shuffle_pattern_wrapper.getCount() ; i++) {
                 char label[32];
                 snprintf(label, sizeof(label), "Shuffle amount %u", (unsigned)i);
-                parameters->add(new LDataParameter<float>(
+                LDataParameter<float> *amount = new LDataParameter<float>(
                     label,
-                    [=] (float v) { 
+                    [=] (float v) {
                         //if (Serial) Serial.printf("Shuffle amount %i set to %f\n", i, v);
                         //ATOMIC() {
-                            shuffle_pattern_wrapper[i]->set_amount(v); 
+                            shuffle_pattern_wrapper[i]->set_amount(v);
                             shuffle_pattern_wrapper[i]->update_target();
                         //}
                     },
                     [=] () -> float { return shuffle_pattern_wrapper[i]->get_amount(); },
                     -1.0f,
                     1.0f
-                ));
+                );
+                // start from the wrapper's real amount: the Parameter otherwise starts at 0, so knobs and
+                // menus would show 0 while the template plays at its default amount, and a later 0 (e.g. a
+                // loaded project) would never be sent because it matches the Parameter's last value
+                amount->setInitialValue();
+                parameters->add(amount);
             }
 
             parameter_manager->addParameters(parameters);

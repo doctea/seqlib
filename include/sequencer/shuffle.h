@@ -21,6 +21,11 @@
         #define NUMBER_SHUFFLE_PATTERNS 1
     #endif
 
+    // How much of each shuffle template applies at startup (-1..1; 1 = the template as drawn, 0 = none).
+    #ifndef SHUFFLE_DEFAULT_AMOUNT
+        #define SHUFFLE_DEFAULT_AMOUNT 1.0f
+    #endif
+
     void shuffled_callback(uint32_t step, uint8_t track_number);
 
     typedef vl::Func<void(uint32_t, uint8_t)> shuffle_callback_def_t;
@@ -30,7 +35,7 @@
             int8_t track_number = 0;
             int8_t step[MAX_SHUFFLE_TEMPLATE_SIZE] = {0};
             int8_t size = 16; //MAX_SHUFFLE_TEMPLATE_SIZE;
-            float amount = 1.0f;
+            float amount = SHUFFLE_DEFAULT_AMOUNT;
     
             int8_t last_sent_step[MAX_SHUFFLE_TEMPLATE_SIZE] = {0};
             uint32_t shuffle_last_changed_at = millis();
