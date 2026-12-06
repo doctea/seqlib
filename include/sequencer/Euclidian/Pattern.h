@@ -39,9 +39,23 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
         this->p_effective_density = effective_density;
     }
 
-    EuclidianPattern(GenericList<BaseOutput*> *available_outputs, int8_t global_density_group, int steps = MAX_STEPS, int pulses = 0, int rotation = -1, int duration = -1, int tie_on = -1) 
-        : SimplePattern(available_outputs)
-        {
+    EuclidianPattern(
+            GenericList<BaseOutput*> *available_outputs, 
+            int8_t global_density_group, 
+            #ifdef ENABLE_SHUFFLE
+                int8_t shuffle_track = 0, 
+            #endif
+            int steps = MAX_STEPS, 
+            int pulses = 0, 
+            int rotation = -1, 
+            int duration = -1, 
+            int tie_on = -1
+        ) : SimplePattern(
+            available_outputs
+            #ifdef ENABLE_SHUFFLE
+                , shuffle_track
+            #endif
+        ) {
             default_arguments.steps = steps;
             default_arguments.pulses = pulses;
             default_arguments.rotation = rotation;

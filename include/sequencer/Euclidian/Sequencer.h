@@ -39,6 +39,7 @@ class EuclidianSequencer : public SimpleSequencer
     float *instance_density;
     float *effective_instance_density;
     uint8_t number_density_groups = NUM_GLOBAL_DENSITY_GROUPS;
+    uint8_t number_shuffle_patterns = NUMBER_SHUFFLE_PATTERNS;
 
     // Master density knob position (0-1, centre = groups as set); see euclidian_master_density_factor().
     // It multiplies every group's density, keeping their proportions.
@@ -69,7 +70,8 @@ class EuclidianSequencer : public SimpleSequencer
         GenericList<BaseOutput*> *available_outputs, 
         const char *default_pattern_label_prefix,
         uint8_t number_patterns = 20,    // number of patterns to create
-        uint8_t number_density_groups = NUM_GLOBAL_DENSITY_GROUPS   // number of density groups for this set of patterns
+        uint8_t number_density_groups = NUM_GLOBAL_DENSITY_GROUPS,   // number of density groups for this set of patterns
+        uint8_t number_shuffle_patterns = NUMBER_SHUFFLE_PATTERNS   // number of shuffle groups for this set of patterns
     ) : SimpleSequencer(available_outputs, default_pattern_label_prefix) {
 
         #ifdef ENABLE_STORAGE
@@ -77,6 +79,9 @@ class EuclidianSequencer : public SimpleSequencer
         #endif
 
         this->number_density_groups = number_density_groups;
+        #ifdef ENABLE_SHUFFLE
+            this->number_shuffle_patterns = number_shuffle_patterns;
+        #endif
         this->instance_density = new float[number_density_groups];
         this->effective_instance_density = new float[number_density_groups];
 
@@ -92,8 +97,17 @@ class EuclidianSequencer : public SimpleSequencer
             // }
 
             uint8_t density_group = i / (number_patterns / number_density_groups);
+            #ifdef ENABLE_SHUFFLE
+                int8_t shuffle_track = i % number_shuffle_patterns;
+            #endif
 
-            EuclidianPattern *p = new EuclidianPattern(available_outputs, density_group);
+            EuclidianPattern *p = new EuclidianPattern(
+                available_outputs, 
+                density_group
+                #ifdef ENABLE_SHUFFLE
+                    , shuffle_track
+                #endif
+            );
             #ifdef ENABLE_STORAGE
                  p->set_path_segment_fmt("pattern_%i", i);
             #endif
@@ -182,7 +196,7 @@ class EuclidianSequencer : public SimpleSequencer
         return euclidian_master_density_factor(this->master_density);
     }
 
-    bool is_euclidian_seed_lock() {
+    bool is_euclidian_seed_lock() const {
         return this->seed_locked;
     }
     void set_euclidian_seed_lock(bool v = true) {
@@ -192,8 +206,11 @@ class EuclidianSequencer : public SimpleSequencer
     }
 
     uint32_t get_seed_phrase() const {
-        return seed_locked ? last_locked_seed : independent_progression
-            ? get_progression_tick() / TICKS_PER_PHRASE : (uint32_t)BPM_CURRENT_PHRASE;
+        if (this->is_euclidian_seed_lock()) return last_locked_seed;
+
+        return independent_progression
+            ? get_progression_tick() / TICKS_PER_PHRASE 
+            : (uint32_t)BPM_CURRENT_PHRASE;
     }
     
     void set_seed_identity(uint32_t identity) {

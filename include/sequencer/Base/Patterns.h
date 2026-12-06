@@ -57,7 +57,7 @@ class BasePattern
     bool lock_allows_modulation = false;
 
     #ifdef ENABLE_SHUFFLE
-        uint8_t shuffle_track = 0;
+        int8_t shuffle_track = 0;
     #endif
 
     BaseOutput *output = nullptr;
@@ -65,8 +65,16 @@ class BasePattern
 
     bool debug = false;
     
-    BasePattern(GenericList<BaseOutput*> *available_outputs) {
+    BasePattern(
+        GenericList<BaseOutput*> *available_outputs
+        #ifdef ENABLE_SHUFFLE
+            , int8_t shuffle_track = 0
+        #endif
+    ) {
         this->set_available_outputs(available_outputs);
+        #ifdef ENABLE_SHUFFLE
+            this->shuffle_track = shuffle_track;
+        #endif
     }
     
     const char *default_parameter_label_prefix = "Pattern ";
@@ -322,7 +330,17 @@ class SimplePattern : public BasePattern {
     uint32_t last_updated_at = 0;
 
     
-    SimplePattern(GenericList<BaseOutput*> *available_outputs) : BasePattern(available_outputs) {
+    SimplePattern(
+        GenericList<BaseOutput*> *available_outputs
+        #ifdef ENABLE_SHUFFLE
+            , int8_t shuffle_track = 0
+        #endif
+    ) : BasePattern(
+        available_outputs
+        #ifdef ENABLE_SHUFFLE
+            , shuffle_track
+        #endif
+    ) {
         this->events = (midi_note_event_t*)CALLOC_FUNC(sizeof(midi_note_event_t), steps);
     }
 
