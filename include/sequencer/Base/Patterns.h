@@ -272,7 +272,7 @@ class BasePattern
 
             #ifdef ENABLE_SHUFFLE
                 register_setting(
-                    new VarSetting<uint8_t>("shuffle_track", "BasePattern", &this->shuffle_track), 
+                    new VarSetting<int8_t>("shuffle_track", "BasePattern", &this->shuffle_track), 
                     SL_SCOPE_SCENE  // allow shuffle track to be saved at scene level, since it's more of a performance setting than a preference setting
                 );
             #endif
