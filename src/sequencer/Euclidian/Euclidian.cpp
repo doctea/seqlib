@@ -383,6 +383,7 @@
             submenu_densities->add(new LambdaNumberControl<float>("Group 2", [this](float v) -> void { instance_density[2] = v; }, [this]() -> float { return instance_density[2]; }, nullptr, MINIMUM_DENSITY, MAXIMUM_DENSITY));
             submenu_densities->add(new LambdaNumberControl<float>("Group 3", [this](float v) -> void { instance_density[3] = v; }, [this]() -> float { return instance_density[3]; }, nullptr, MINIMUM_DENSITY, MAXIMUM_DENSITY));
             menu->add(submenu_densities);
+            this->densities_menu_page = menu->get_selected_page();
 
             // add controls for the global euclidian mutation settings
             SubMenuItemColumns *submenu = new SubMenuItemColumns("Euclidian Mutations", 3, true, false);

@@ -462,6 +462,8 @@ class EuclidianSequencer : public SimpleSequencer
                 | Euclidian::CombinePageOption::COMBINE_PATTERN_MODULATION_WITH_PATTERN, 
             const char *group_name = "Euclidian"
         );
+        // the page with the global density controls, for "Go to" jumps (e.g. Session's knob pages)
+        page_t *densities_menu_page = nullptr;
         //FLASHMEM
         virtual void create_menu_euclidian_mutation(
             Euclidian::CombinePageOption combine_setting, 

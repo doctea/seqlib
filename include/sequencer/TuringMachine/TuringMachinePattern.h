@@ -52,6 +52,24 @@ class TuringMachinePattern : public SimplePattern
     float probability = 0.1f;
     float effective_probability = probability;
 
+    // While frozen, steps and duration hold the values they had (modulation included) when it froze.
+    // Taken on first use rather than in set_locked(), so a project loaded already locked works too.
+    bool frozen_values_held = false;
+    uint8_t frozen_steps = STEPS_PER_BAR;
+    int frozen_duration = PPQN/6;
+
+    void hold_values_if_frozen() {
+        if (!this->is_frozen()) {
+            this->frozen_values_held = false;
+            return;
+        }
+        if (this->frozen_values_held)
+            return;
+        this->frozen_values_held = true;
+        this->frozen_steps = this->effective_steps;
+        this->frozen_duration = this->effective_duration;
+    }
+
     uint8_t mutation_locks[TIME_SIG_MAX_STEPS_PER_BAR];
     int mutation_lock_count = 4; // how many times a step should be played before it can mutate again
     bool mutation_lock_active = true;
@@ -86,10 +104,16 @@ class TuringMachinePattern : public SimplePattern
 
     // duration of the note about to be played
     virtual int8_t get_tick_duration() override {
+        this->hold_values_if_frozen();
+        if (this->frozen_values_held)
+            return this->frozen_duration;
         return effective_duration;
     }
 
-    virtual int8_t get_effective_steps() {
+    virtual int8_t get_effective_steps() override {
+        this->hold_values_if_frozen();
+        if (this->frozen_values_held)
+            return this->frozen_steps;
         return this->effective_steps;
     }
 

@@ -226,6 +226,9 @@ class MIDIDrumOutput : public MIDIBaseOutput {
             return max(effective_highest_note, effective_lowest_note);
         }
 
+        public:
+        // Note limits and octave: public so controls outside the menu (e.g. knob pages) can use them.
+
         virtual void setLowestNote(int8_t note) {
             // don't allow lowest note to be set higher than highest note
             if (note > this->getHighestNote())
@@ -264,6 +267,20 @@ class MIDIDrumOutput : public MIDIBaseOutput {
         virtual void setHighestNoteMode(NOTE_LIMIT_MODE mode) {
             this->highest_note_mode = mode;
         }
+
+        virtual int_fast8_t get_octave() {
+            return this->octave;
+        }
+        // octaves added to each note before the limits apply; 0-10, as in the menu
+        virtual void set_octave(int_fast8_t octave) {
+            if (octave < 0)
+                octave = 0;
+            else if (octave > 10)
+                octave = 10;
+            this->octave = octave;
+        }
+
+        protected:
 
 
         #ifdef ENABLE_PARAMETERS
