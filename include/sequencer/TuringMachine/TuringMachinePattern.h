@@ -70,6 +70,15 @@ class TuringMachinePattern : public SimplePattern
         this->frozen_duration = this->effective_duration;
     }
 
+    public:
+    // Freezing again takes the values afresh, e.g. after a Session clip was applied while unfrozen.
+    virtual void set_locked(bool v = true) override {
+        if (v != this->is_locked())
+            this->frozen_values_held = false;
+        SimplePattern::set_locked(v);
+    }
+    private:
+
     uint8_t mutation_locks[TIME_SIG_MAX_STEPS_PER_BAR];
     int mutation_lock_count = 4; // how many times a step should be played before it can mutate again
     bool mutation_lock_active = true;

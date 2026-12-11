@@ -224,9 +224,22 @@ class EuclidianSequencer : public SimpleSequencer
     }
 
     int get_euclidian_seed() {
-        const uint32_t seed_phrase = get_seed_phrase();
+        return get_euclidian_seed_for(get_seed_phrase());
+    }
+    // the seed the mutations use for a given seed phrase
+    int get_euclidian_seed_for(uint32_t seed_phrase) {
         return (uint32_t)seed + (is_add_phrase_enabled() ? seed_phrase : 0u)
             + (is_add_identity_enabled() ? seed_identity : 0u);
+    }
+
+    // The variation is the seed phrase the mutations come from: get_seed_phrase(). These bring a
+    // stored one back (e.g. Session clips): apply_variation() replays its mutations now, and
+    // set_locked_seed() keeps a seed-locked sequencer on it.
+    void apply_variation(uint32_t seed_phrase) {
+        mutate_from_seed_phrase(seed_phrase);
+    }
+    void set_locked_seed(uint32_t seed_phrase) {
+        this->last_locked_seed = seed_phrase;
     }
     void set_euclidian_seed(int seed) {
         const uint32_t seed_phrase = get_seed_phrase();
@@ -369,10 +382,15 @@ class EuclidianSequencer : public SimpleSequencer
     };
 
     void do_phrase_mutations(int phrase) {
+        (void)phrase;
+        mutate_from_seed_phrase(get_seed_phrase());
+    }
+
+    void mutate_from_seed_phrase(uint32_t seed_phrase) {
         if (!is_mutate_enabled()) return;
         if (reset_before_mutate)
             reset_patterns();
-        unsigned long seed = get_euclidian_seed();
+        unsigned long seed = get_euclidian_seed_for(seed_phrase);
         randomSeed(seed);
 
         uint_fast8_t effective_mutation_count = this->get_effective_mutation_count();
