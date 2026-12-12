@@ -259,7 +259,7 @@ class BasePattern
 
             register_setting(
                 new VarSetting<uint8_t>("steps", "BasePattern", &this->steps), 
-                SL_SCOPE_SCENE  // allow pattern length to be saved at scene level, since it's more of a performance setting than a preference setting
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP  // allow pattern length to be saved at scene level, since it's more of a performance setting than a preference setting
             );
             register_setting(
                 new VarSetting<bool>("locked", "BasePattern", &this->locked),
@@ -273,7 +273,7 @@ class BasePattern
             #ifdef ENABLE_SHUFFLE
                 register_setting(
                     new VarSetting<int8_t>("shuffle_track", "BasePattern", &this->shuffle_track), 
-                    SL_SCOPE_SCENE  // allow shuffle track to be saved at scene level, since it's more of a performance setting than a preference setting
+                    SL_SCOPE_SCENE | SL_SCOPE_CLIP  // allow shuffle track to be saved at scene level, since it's more of a performance setting than a preference setting
                 );
             #endif
 
@@ -292,7 +292,7 @@ class BasePattern
                         this->set_output(prepared.get<BaseOutput*>());
                     }
                 ),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow pattern output to be saved at scene level, since it's more of a performance setting than a preference setting
+                SL_SCOPE_SCENE | SL_SCOPE_PROJECT // allow pattern output to be saved at scene level, since it's more of a performance setting than a preference setting
             );
             
             #ifdef ENABLE_PARAMETERS

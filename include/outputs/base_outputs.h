@@ -131,7 +131,7 @@ class BaseOutput : public ISequencerEventReceiver
                     [=](void) -> bool {
                         return this->is_enabled();
                     }
-                ), SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow enabled state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+                ), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT  // allow enabled state to be saved at scene or project level, since it's more of a preference setting than a performance setting
             );
 
             #ifdef ENABLE_PARAMETERS

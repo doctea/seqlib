@@ -478,7 +478,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             "Lowest note",
                             "MIDINoteOutput",
                             &this->lowest_note
-                        ), SL_SCOPE_SCENE
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP
                     );
 
                     register_setting(
@@ -486,7 +486,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             "Highest note",
                             "MIDINoteOutput",
                             &this->highest_note
-                        ), SL_SCOPE_SCENE
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP
                     );
 
                     register_setting(
@@ -494,7 +494,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             "Lowest note mode",
                             "MIDINoteOutput",
                             &this->lowest_note_mode
-                        ), SL_SCOPE_SCENE
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP
                     );
 
                     register_setting(
@@ -502,7 +502,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             "Highest note mode",
                             "MIDINoteOutput",
                             &this->highest_note_mode
-                        ), SL_SCOPE_SCENE
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP
                     );
                 }
 
@@ -521,7 +521,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             [=](void) -> int8_t {
                                 return (int8_t)this->get_quantise_mode();
                             }
-                        ), SL_SCOPE_SCENE
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP
                     );
 
                     register_setting(
@@ -535,7 +535,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             [=](void) -> bool {
                                 return this->get_quantise_mode() != QUANTISE_MODE_NONE;
                             }
-                        ), SL_SCOPE_SCENE  // allow quantise state to be saved at scene level, since it's more of a performance setting than a preference setting
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP  // allow quantise state to be saved at scene level, since it's more of a performance setting than a preference setting
                     );
 
                     register_setting(
@@ -543,7 +543,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             "Octave",
                             "MIDINoteOutput",
                             &this->octave
-                        ), SL_SCOPE_SCENE  // allow octave to be saved at scene level, since it's more of a performance setting than a preference setting
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP  // allow octave to be saved at scene level, since it's more of a performance setting than a preference setting
                     );
 
                     register_setting(
@@ -557,7 +557,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             [=](void) -> int_fast8_t {
                                 return this->get_scale_root();
                             }
-                        ), SL_SCOPE_SCENE  // allow scale root to be saved at scene level, since it's more of a performance setting than a preference setting
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP  // allow scale root to be saved at scene level, since it's more of a performance setting than a preference setting
                     );
 
                     register_setting(
@@ -571,7 +571,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             [=](void) -> scale_index_t {
                                 return this->get_scale_number();
                             }
-                        ), SL_SCOPE_SCENE  // allow scale to be saved at scene level, since it's more of a performance setting than a preference setting
+                        ), SL_SCOPE_SCENE | SL_SCOPE_CLIP  // allow scale to be saved at scene level, since it's more of a performance setting than a preference setting
                     );
 
                     this->add_note_limit_saveable_settings();

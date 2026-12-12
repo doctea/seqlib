@@ -499,12 +499,12 @@ class EuclidianSequencer : public SimpleSequencer
                 snprintf(label, sizeof(label), "Global Density %d", i);
                 register_setting(
                     new VarSetting<float>(label, "Euclidian", &this->instance_density[i]),
-                    SL_SCOPE_SCENE | SL_SCOPE_PROJECT
+                    SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT
                 );
             }
             register_setting(
                 new VarSetting<float>("Master Density", "Euclidian", &this->master_density),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT
             );
             // register_setting(
             //     new VarSetting<bool>("Mutate Enabled", "Euclidian", &this->mutate_enabled),
@@ -512,31 +512,31 @@ class EuclidianSequencer : public SimpleSequencer
             // );
             register_setting(
                 new VarSetting<MutateEveryRule>("Mutate Every", "Euclidian", &this->mutate_every),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow mutate every state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT  // allow mutate every state to be saved at scene or project level, since it's more of a preference setting than a performance setting
             );
             register_setting(
                 new VarSetting<bool>("Reset Before Mutate", "Euclidian", &this->reset_before_mutate),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow reset before mutate state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT  // allow reset before mutate state to be saved at scene or project level, since it's more of a preference setting than a performance setting
             );
             register_setting(
                 new VarSetting<bool>("Add Phrase To Seed", "Euclidian", &this->add_phrase_to_seed),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow add phrase to seed state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT  // allow add phrase to seed state to be saved at scene or project level, since it's more of a preference setting than a performance setting
             );
             register_setting(
                 new VarSetting<bool>("Add Identity To Seed", "Euclidian", &this->add_identity_to_seed),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT
             );
             register_setting(
                 new VarSetting<bool>("Fills Enabled", "Euclidian", &this->fills_enabled),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow fills enabled state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT  // allow fills enabled state to be saved at scene or project level, since it's more of a preference setting than a performance setting
             );
             register_setting(
                 new VarSetting<int>("Seed", "Euclidian", &this->seed),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow seed state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT  // allow seed state to be saved at scene or project level, since it's more of a preference setting than a performance setting
             );
             register_setting(
                 new VarSetting<uint_fast8_t>("Mutation Count", "Euclidian", &this->mutation_count),
-                SL_SCOPE_SCENE | SL_SCOPE_PROJECT  // allow mutation count state to be saved at scene or project level, since it's more of a preference setting than a performance setting
+                SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT  // allow mutation count state to be saved at scene or project level, since it's more of a preference setting than a performance setting
             );
         }
     #endif

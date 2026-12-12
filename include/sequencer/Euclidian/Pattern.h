@@ -385,21 +385,21 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
             // after a project/scene is loaded.
             register_setting(new LSaveableSetting<int_fast8_t>("steps", "EuclidianPattern", &this->default_arguments.steps,
                 [this](int_fast8_t v) { this->arguments.steps = v; this->default_arguments.steps = v; }
-            ), SL_SCOPE_SCENE | SL_SCOPE_PROJECT, true);
-            register_setting(new VarSetting<int8_t>("global_density_group", "EuclidianPattern", &this->global_density_group), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
+            ), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT, true);
+            register_setting(new VarSetting<int8_t>("global_density_group", "EuclidianPattern", &this->global_density_group), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
             register_setting(new LSaveableSetting<int_fast8_t>("pulses", "EuclidianPattern", &this->default_arguments.pulses,
                 [this](int_fast8_t v) { this->arguments.pulses = v; this->default_arguments.pulses = v; }
-            ), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
+            ), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
             register_setting(new LSaveableSetting<int_fast8_t>("rotation", "EuclidianPattern", &this->default_arguments.rotation,
                 [this](int_fast8_t v) { this->arguments.rotation = v; this->default_arguments.rotation = v; }
-            ), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
+            ), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
             register_setting(new LSaveableSetting<int_fast8_t>("duration", "EuclidianPattern", &this->default_arguments.duration,
                 [this](int_fast8_t v) { this->arguments.duration = v; this->default_arguments.duration = v; }
-            ), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
+            ), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
             //register_setting(new LSaveableSetting<float>(String(prefix) + String("effective_euclidian_density"), "EuclidianPattern", &this->arguments.effective_euclidian_density));
             register_setting(new LSaveableSetting<int_fast8_t>("tie_on", "EuclidianPattern", &this->default_arguments.tie_on,
                 [this](int_fast8_t v) { this->arguments.tie_on = v; this->default_arguments.tie_on = v; }
-            ), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
+            ), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
         }
     #endif
 

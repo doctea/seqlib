@@ -211,18 +211,18 @@ class TuringMachinePattern : public SimplePattern
         virtual void add_saveable_settings(int pattern_index) override {
             SimplePattern::add_saveable_settings(pattern_index);
             
-            register_setting(new VarSetting<int16_t>("duration", "TuringMachinePattern", &this->current_duration), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
-            register_setting(new VarSetting<float>("probability", "TuringMachinePattern", &this->probability), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
+            register_setting(new VarSetting<int16_t>("duration", "TuringMachinePattern", &this->current_duration), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
+            register_setting(new VarSetting<float>("probability", "TuringMachinePattern", &this->probability), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
 
-            register_setting(new VarSetting<bool>("mutation_lock_active", "TuringMachinePattern", &this->mutation_lock_active), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
-            register_setting(new VarSetting<int>("mutation_lock_count", "TuringMachinePattern", &this->mutation_lock_count), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
+            register_setting(new VarSetting<bool>("mutation_lock_active", "TuringMachinePattern", &this->mutation_lock_active), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
+            register_setting(new VarSetting<int>("mutation_lock_count", "TuringMachinePattern", &this->mutation_lock_count), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
 
             register_setting(new SaveableByteArraySetting<uint8_t>(
                 "mutation_locks", 
                 "TuringMachinePattern", 
                 this->mutation_locks, 
                 TIME_SIG_MAX_STEPS_PER_BAR
-            ), SL_SCOPE_SNAPSHOT);
+            ), SL_SCOPE_CLIP);
             //register_setting(new SaveableMIDINoteArraySetting("sequencer_pattern", "TuringMachinePattern", &this->events, TIME_SIG_MAX_STEPS_PER_BAR), SL_SCOPE_SCENE | SL_SCOPE_PROJECT);
 
             register_setting(new SaveableMIDINoteArraySetting(
@@ -230,7 +230,7 @@ class TuringMachinePattern : public SimplePattern
                 "TuringMachinePattern", 
                 this->events, 
                 TIME_SIG_MAX_STEPS_PER_BAR
-            ), SL_SCOPE_SNAPSHOT);
+            ), SL_SCOPE_CLIP);
         }
     #endif
 

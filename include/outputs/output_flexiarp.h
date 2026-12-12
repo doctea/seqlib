@@ -302,7 +302,7 @@ class FlexiArpOutput : public MIDINoteOutput
                     "Degree",
                     "FlexiArpOutput",
                     &this->degree_base.source
-                ), SL_SCOPE_PROJECT | SL_SCOPE_SCENE // allow degree to be saved at scene or project level, since it's more of a performance setting than a preference setting
+                ), SL_SCOPE_PROJECT | SL_SCOPE_SCENE | SL_SCOPE_CLIP // allow degree to be saved at scene or project level, since it's more of a performance setting than a preference setting
             );
             
             register_setting(
@@ -310,7 +310,7 @@ class FlexiArpOutput : public MIDINoteOutput
                     "Next mode",
                     "FlexiArpOutput",
                     &this->next_mode.source
-                ), SL_SCOPE_PROJECT | SL_SCOPE_SCENE // allow next mode to be saved at scene or project level, since it's more of a performance setting than a preference setting
+                ), SL_SCOPE_PROJECT | SL_SCOPE_SCENE | SL_SCOPE_CLIP // allow next mode to be saved at scene or project level, since it's more of a performance setting than a preference setting
             );
 
             register_setting(
@@ -318,7 +318,7 @@ class FlexiArpOutput : public MIDINoteOutput
                     "Change every",
                     "FlexiArpOutput",
                     &this->change_every.source
-                ), SL_SCOPE_PROJECT | SL_SCOPE_SCENE // allow change every to be saved at scene or project level, since it's more of a performance setting than a preference setting
+                ), SL_SCOPE_PROJECT | SL_SCOPE_SCENE | SL_SCOPE_CLIP // allow change every to be saved at scene or project level, since it's more of a performance setting than a preference setting
             );
 
             register_setting(
@@ -326,7 +326,7 @@ class FlexiArpOutput : public MIDINoteOutput
                     "Reset on",
                     "FlexiArpOutput",
                     &this->reset_mode
-                ), SL_SCOPE_PROJECT | SL_SCOPE_SCENE // allow reset mode to be saved at scene or project level, since it's more of a performance setting than a preference setting
+                ), SL_SCOPE_PROJECT | SL_SCOPE_SCENE | SL_SCOPE_CLIP // allow reset mode to be saved at scene or project level, since it's more of a performance setting than a preference setting
             );
 
         }

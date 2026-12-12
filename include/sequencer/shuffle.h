@@ -265,7 +265,7 @@
 
         #ifdef ENABLE_STORAGE
             virtual void setup_saveable_settings() override {
-                const sl_scope_t save_scope = SL_SCOPE_SCENE | SL_SCOPE_PROJECT;
+                const sl_scope_t save_scope = SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT;
                 char setting_label[SL_MAX_LABEL];
                 for (size_t pattern_index = 0; pattern_index < number_shuffle_wrappers; pattern_index++) {
                     ShufflePatternWrapper *pattern = shuffle_patterns[pattern_index];
