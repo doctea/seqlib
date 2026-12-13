@@ -119,11 +119,18 @@ class TuringMachinePattern : public SimplePattern
         return effective_duration;
     }
 
+    // Never more than the events and mutation_locks arrays hold (MAX_STEPS): every step index is
+    // taken modulo this, so a bigger value would write past their ends.
     virtual int8_t get_effective_steps() override {
         this->hold_values_if_frozen();
+        uint8_t steps = this->effective_steps;
         if (this->frozen_values_held)
-            return this->frozen_steps;
-        return this->effective_steps;
+            steps = this->frozen_steps;
+        if (steps < 1)
+            return 1;
+        if (steps > MAX_STEPS)
+            return MAX_STEPS;
+        return steps;
     }
 
     inline virtual bool is_mutation_lock_active() {

@@ -132,7 +132,7 @@ void TuringMachinePattern::trigger_off_for_step(int step) {
                 &this->steps,
                 &this->effective_steps,
                 1, 
-                TIME_SIG_MAX_STEPS_PER_BAR*2
+                MAX_STEPS       // the size of the events and mutation_locks arrays
             ));
 
         parameters->add(

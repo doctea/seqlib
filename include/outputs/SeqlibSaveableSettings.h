@@ -100,6 +100,16 @@ class LOutputSaveableSetting : public SaveableSettingBase {
         return strlen(current) + 1;
     }
 
+    // the snapshot is the output's label, as text
+    bool snapshot_from_text(const char* value, SL_SnapshotValue& snapshot) const override {
+        if (!value || !snapshot.bytes) return false;
+        const size_t length = strlen(value);
+        if (length + 1 > snapshot.capacity) return false;
+        memcpy(snapshot.bytes, value, length + 1);
+        snapshot.size = length + 1;
+        return true;
+    }
+
     bool snapshot_text(const SL_SnapshotValue& snapshot, char* output, size_t output_size) const override {
         if (!snapshot.bytes || !snapshot.size || snapshot.bytes[snapshot.size - 1] != '\0'
             || !output || !output_size) return false;
@@ -214,6 +224,16 @@ class SaveableMIDINoteArraySetting : public SaveableSettingBase {
 
     size_t snapshot_size() const override {
         return events ? static_cast<size_t>(array_size) * 3 : 0;
+    }
+
+    // the snapshot is 3 bytes per event, the same as the hex text
+    bool snapshot_from_text(const char* value, SL_SnapshotValue& snapshot) const override {
+        const size_t needed = static_cast<size_t>(array_size) * 3;
+        if (!value || !snapshot.bytes || !events) return false;
+        SL_PreparedValue decoded{snapshot.bytes, snapshot.capacity};
+        if (!decoded.set_hex_bytes(value, needed)) return false;
+        snapshot.size = needed;
+        return true;
     }
 
     bool snapshot_text(const SL_SnapshotValue& snapshot, char* output, size_t output_size) const override {

@@ -490,6 +490,22 @@ class EuclidianSequencer : public SimpleSequencer
     #endif
 
     #ifdef ENABLE_STORAGE
+        // The densities load (or a snapshot applies them) straight into instance_density and
+        // master_density, but the patterns use the effective copies, which the ProxyParameters only
+        // update later from loop(). Copy them across now and recompute the patterns, so the loaded
+        // densities are heard straight away instead of at the next mutation (or never, while frozen).
+        // Modulation is added back on top by the parameters' next update.
+        virtual void on_after_load() override {
+            SimpleSequencer::on_after_load();
+            for (uint_fast8_t i = 0; i < this->number_density_groups; i++) {
+                this->effective_instance_density[i] = this->instance_density[i];
+            }
+            this->effective_master_density = this->master_density;
+            for (uint_fast8_t i = 0; i < this->get_number_patterns(); i++) {
+                ((EuclidianPattern*)this->get_pattern(i))->on_after_load();
+            }
+        }
+
         virtual void setup_saveable_settings() override {
             // inherit parent's settings
             BaseSequencer::setup_saveable_settings();
