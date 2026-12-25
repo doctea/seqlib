@@ -1,5 +1,10 @@
 #pragma once
 
+// Sequencers size their shuffle-pattern selection with this even when shuffle is disabled.
+#ifndef NUMBER_SHUFFLE_PATTERNS
+    #define NUMBER_SHUFFLE_PATTERNS 1
+#endif
+
 #ifdef ENABLE_SHUFFLE
     #include "uClock.h"
 
@@ -15,10 +20,6 @@
 
     #ifdef ENABLE_STORAGE
         #include "saveload_settings.h"
-    #endif
-
-    #ifndef NUMBER_SHUFFLE_PATTERNS
-        #define NUMBER_SHUFFLE_PATTERNS 1
     #endif
 
     // How much of each shuffle template applies at startup (-1..1; 1 = the template as drawn, 0 = none).

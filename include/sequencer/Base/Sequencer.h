@@ -15,9 +15,7 @@
     #include "saveload_settings.h"
 #endif
 
-#ifdef ENABLE_SHUFFLE
-    #include "../shuffle.h"
-#endif
+#include "../shuffle.h"    // everything in it but NUMBER_SHUFFLE_PATTERNS needs ENABLE_SHUFFLE
 
 
 #define MAX_PATTERN_LABEL_PREFIX 16
