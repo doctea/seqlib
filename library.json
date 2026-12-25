@@ -1,10 +1,25 @@
-{ 
+{
 	"name": "seqlib",
 	"version": "0.3.15",
-	"dependencies": { "foundling": "*" },
+	"description": "Generative multi-track sequencing for Arduino music devices: mutating Euclidean rhythms, Turing Machine and ant-trail patterns, shuffle, accents, and drum/bass/chord/arpeggio MIDI outputs.",
+	"keywords": ["sequencer", "euclidean", "generative", "midi", "drum machine", "arpeggiator", "teensy", "rp2040"],
+	"authors": [{ "name": "Tristan Rowley", "url": "https://github.com/doctea" }],
 	"repository":
 	{
 		"type": "git",
 		"url": "https://github.com/doctea/seqlib.git"
+	},
+	"homepage": "https://github.com/doctea/seqlib",
+	"frameworks": ["arduino"],
+	"platforms": ["teensy", "raspberrypi"],
+	"dependencies": {
+		"foundling": "https://github.com/doctea/foundling",
+		"midihelpers": "https://github.com/doctea/midihelpers",
+		"Functional-Vlpp": "https://github.com/doctea/Functional-Vlpp",
+		"vortigont/LinkedList": "*",
+		"fortyseveneffects/MIDI Library": "*"
+	},
+	"export": {
+		"exclude": ["test", "docs", ".github"]
 	}
 }

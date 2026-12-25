@@ -1,3 +1,5 @@
 *.patch
 *.rej
 *.orig
+__pycache__/
+.pio/
