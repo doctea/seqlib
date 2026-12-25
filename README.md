@@ -109,7 +109,7 @@ void on_clock_tick(uint32_t ticks) {          // PPQN times per beat, e.g. from 
 }
 ```
 
-Build with `-DENABLE_EUCLIDIAN`. The example builds and runs on the desktop as well as on hardware.
+Build with `-DENABLE_EUCLIDIAN`. The example has been built and run on the desktop (against the Nexus6 desktop-sim shim) but not yet on hardware.
 
 ## Installing
 
