@@ -188,7 +188,7 @@
 
         #ifndef SEQLIB_DISABLE_PATTERN_EUCLIDIAN_PARAMETERS
             parameters->add(
-                new ProxyParameter<int>(
+                new ProxyParameter<int_fast8_t>(
                     this->make_parameter_label("steps", i), 
                     &this->arguments.steps,
                     &this->used_arguments.steps,
@@ -197,7 +197,7 @@
                 ));
 
             parameters->add(
-                new ProxyParameter<int>(
+                new ProxyParameter<int_fast8_t>(
                     this->make_parameter_label("pulses", i),
                     &this->arguments.pulses,
                     &this->used_arguments.pulses,
@@ -207,7 +207,7 @@
             );
 
             parameters->add(
-                new ProxyParameter<int>(
+                new ProxyParameter<int_fast8_t>(
                     this->make_parameter_label("rotation", i),
                     &this->arguments.rotation,
                     &this->used_arguments.rotation,
@@ -217,7 +217,7 @@
             );
 
             parameters->add(
-                new ProxyParameter<int>(
+                new ProxyParameter<int_fast8_t>(
                     this->make_parameter_label("duration", i),
                     &this->arguments.duration,
                     &this->used_arguments.duration,
