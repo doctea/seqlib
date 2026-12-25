@@ -2,7 +2,7 @@
 
 #include "mymenu.h"
 
-#include "sequencer/base/sequencer.h"
+#include "sequencer/Base/Sequencer.h"
 
 #ifdef ENABLE_SHUFFLE
 
