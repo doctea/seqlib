@@ -35,7 +35,7 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
     }
 
     void set_density_source(float *density, float *effective_density) {
-        Serial_printf("EuclidianPattern::set_density_source() density=%p, effective_density=%p\n", density, effective_density);
+        Debug_printf("EuclidianPattern::set_density_source() density=%p, effective_density=%p\n", density, effective_density);
         this->p_effective_density = effective_density;
     }
 
