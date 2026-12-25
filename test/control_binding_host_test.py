@@ -141,6 +141,7 @@ def main():
             "-Wno-unused-parameter", "-Wno-sign-compare", "-fno-exceptions", "-fno-rtti",
             "-fsanitize=undefined,float-cast-overflow", "-fno-sanitize-recover=all",
             "-I", str(temporary), "-I", str(library / "include"),
+            "-I", str(library.parent / "foundling" / "include"),
             str(source), "-o", str(binary),
         ], check=True)
         subprocess.run([str(binary)], check=True)
