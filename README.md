@@ -5,7 +5,7 @@ rhythms, Turing Machine-style patterns, an evolving "ant trail" probability grid
 and an output layer that turns triggers into drums, bass lines, chords and arpeggios over MIDI.
 
 Runs on Teensy 4.x and RP2040/RP2350. Used by [Microlidian](https://github.com/doctea/Microlidian),
-[Nexus6](https://github.com/doctea/usb_midi_clocker) and [Compulidian](https://github.com/doctea/Compulidian).
+[Penfield](https://github.com/doctea/usb_midi_clocker) and [Compulidian](https://github.com/doctea/Compulidian).
 
 > **Status:** in active use in the projects above. APIs still change between versions; pin a
 > version (tag) in your `platformio.ini`.
@@ -109,7 +109,7 @@ void on_clock_tick(uint32_t ticks) {          // PPQN times per beat, e.g. from 
 }
 ```
 
-Build with `-DENABLE_EUCLIDIAN`. The example has been built and run on the desktop (against the Nexus6 desktop-sim shim) but not yet on hardware.
+Build with `-DENABLE_EUCLIDIAN`. The example has been built and run on the desktop (against the desktop-sim shim from Penfield) but not yet on hardware.
 
 ## Installing
 
