@@ -1,6 +1,7 @@
-Now I'll create a comprehensive architectural report based on my analysis.
+# seqlib architecture
 
-## **SeqLib Architecture Report**
+> Generated from a read-through of the code in late 2026. Class names and file links were
+> checked when it was moved here; finer details may lag behind the code.
 
 ### Overview
 
@@ -11,55 +12,55 @@ SeqLib is a hierarchical pattern sequencing library for Arduino/Teensy that orch
 ### Key Types and Relationships
 
 #### **Sequencer Hierarchy**
-- **[BaseSequencer](seqlib/include/sequencer/Base/Sequencer.h)** (abstract base)
+- **[BaseSequencer](../include/sequencer/Base/Sequencer.h)** (abstract base)
   - `on_tick(int tick)` → dispatches to `on_step()`, `on_beat()`, `on_bar()`, `on_phrase()` based on BPM timing
   - Manages pattern array and coordinates sequencing lifecycle
   - Optional shuffle, time signature, and storage integration
   
-- **[SimpleSequencer](seqlib/include/sequencer/Base/Sequencer.h)** → flexible LinkedList-based pattern container
-- **[EuclidianSequencer](seqlib/include/sequencer/Euclidian/Sequencer.h)** → specialized for Euclidian patterns with mutation, density groups, seed locking
-- **[MultiSequencer](seqlib/include/sequencer/Multi/MultiSequencer.h)** → composition wrapper; aggregates multiple sequencers and flattens their patterns
+- **[SimpleSequencer](../include/sequencer/Base/Sequencer.h)** → flexible LinkedList-based pattern container
+- **[EuclidianSequencer](../include/sequencer/Euclidian/Sequencer.h)** → specialized for Euclidian patterns with mutation, density groups, seed locking
+- **[MultiSequencer](../include/sequencer/Multi/MultiSequencer.h)** → composition wrapper; aggregates multiple sequencers and flattens their patterns
 
 #### **Pattern Hierarchy**
-- **[BasePattern](seqlib/include/sequencer/Base/Patterns.h)** (abstract)
+- **[BasePattern](../include/sequencer/Base/Patterns.h)** (abstract)
   - Owns single `BaseOutput*` reference (not owned)
   - Tracks `steps`, `locked`, `shuffle_track`
   - Virtual: `query_note_on_for_tick()`, `query_note_off_for_tick()`, `set_event_for_tick()`
 
-- **[SimplePattern](seqlib/include/sequencer/Base/Patterns.h)** → concrete with `midi_note_event_t *events[steps]` backing store
+- **[SimplePattern](../include/sequencer/Base/Patterns.h)** → concrete with `midi_note_event_t *events[steps]` backing store
   - `trigger_on_for_step()` / `trigger_off_for_step()` → pattern-specific note triggering
   - Accent source integration: `get_velocity()` applies per-step accent multiplier
   
-- **[EuclidianPattern](seqlib/include/sequencer/Euclidian/Pattern.h)** → Euclidian rhythm algorithm
+- **[EuclidianPattern](../include/sequencer/Euclidian/Pattern.h)** → Euclidian rhythm algorithm
   - `make_euclid()` → deferred recompute (marked dirty, executed in loop to avoid ISR blocking)
   - Supports mutations, step locking, global density groups
   
-- **[TuringMachinePattern](seqlib/include/sequencer/TuringMachine/TuringMachinePattern.h)** → stochastic sequencer with mutation locks
-- **[AntTrailPattern](seqlib/include/sequencer/Insects/AntTrailPattern.h)** → evolving probability grid
+- **[TuringMachinePattern](../include/sequencer/TuringMachine/TuringMachinePattern.h)** → stochastic sequencer with mutation locks
+- **[AntTrailPattern](../include/sequencer/Insects/AntTrailPattern.h)** → evolving probability grid
 
 #### **Output Hierarchy**
-- **[BaseOutput](seqlib/include/outputs/base_outputs.h)** (ISequencerEventReceiver)
+- **[BaseOutput](../include/outputs/base_outputs.h)** (ISequencerEventReceiver)
   - Core interface: `receive_event(event_value_1/2/3/4)`, `should_go_on()`, `should_go_off()`, `process()`
   - State: `enabled`, `has_gone_on`, `label[MAX_LABEL]`
 
-- **[NullOutput](seqlib/include/outputs/base_outputs.h)** → dummy placeholder for "no output"
-- **[MIDIBaseOutput](seqlib/include/outputs/output_midi.h)** → core MIDI note tracker
+- **[NullOutput](../include/outputs/base_outputs.h)** → dummy placeholder for "no output"
+- **[MIDIBaseOutput](../include/outputs/output_midi.h)** → core MIDI note tracker
   - Holds `IMIDINoteAndCCTarget *output_wrapper` (dependency injection for MIDI send)
   - Tracks `note_number`, `last_note_number`, `channel`, event counters
   
-- **[MIDIDrumOutput](seqlib/include/outputs/output_midi.h)** → fixed drum note trigger
-- **[MIDINoteOutput](seqlib/include/outputs/output_midi.h)** → pitched note with optional scales (when `ENABLE_SCALES`)
-- **[EnvelopeOutput](seqlib/include/outputs/envelopes.h)** → MIDI drum + CC envelope trigger (when `ENABLE_ENVELOPES`)
-- **[FlexiArpOutput](seqlib/include/outputs/output_flexiarp.h)** → flexible arpeggiator wrapper
-- **[MIDIChordGeneratorOutput](seqlib/include/outputs/output_chord_generator.h)** → chord generation
-- **[MIDINoteTriggerCountOutput](seqlib/include/outputs/output_midi_triggercount.h)** → trigger counting (custom logic)
+- **[MIDIDrumOutput](../include/outputs/output_midi.h)** → fixed drum note trigger
+- **[MIDINoteOutput](../include/outputs/output_midi.h)** → pitched note with optional scales (when `ENABLE_SCALES`)
+- **[EnvelopeOutput](../include/outputs/envelopes.h)** → MIDI drum + CC envelope trigger (when `ENABLE_ENVELOPES`)
+- **[FlexiArpOutput](../include/outputs/output_flexiarp.h)** → flexible arpeggiator wrapper
+- **[MIDIChordGeneratorOutput](../include/outputs/output_chord_generator.h)** → chord generation
+- **[MIDINoteTriggerCountOutput](../include/outputs/output_midi_triggercount.h)** → trigger counting (custom logic)
 
 #### **Output Processor Hierarchy**
-- **[BaseOutputProcessor](seqlib/include/outputs/output_processor.h)** (abstract)
+- **[BaseOutputProcessor](../include/outputs/output_processor.h)** (abstract)
   - Core: `process()`, `get_available_outputs()`, `get_output_for_label()`
   - Optional harmony notifications when scales change
   
-- **[MIDIOutputProcessor](seqlib/include/outputs/output_processor.h)** → container for BaseOutput nodes
+- **[MIDIOutputProcessor](../include/outputs/output_processor.h)** → container for BaseOutput nodes
   - Holds `LinkedList<BaseOutput*> *nodes`
   - `addNode()`, `addDrumNode()` factory methods
   - `process()` → iterates nodes, then calls `reset()` on all
@@ -72,12 +73,12 @@ SeqLib is a hierarchical pattern sequencing library for Arduino/Teensy that orch
   - `BassAndChordsAndMelodyMIDIOutputProcessor`
 
 #### **Supporting Types**
-- **[IAccentSource](seqlib/include/accent/IAccentSource.h)** → per-step velocity scaling interface
+- **[IAccentSource](../include/accent/IAccentSource.h)** → per-step velocity scaling interface
   - `get_accent(local_step, global_step) → [0.0..∞)`
   - Implementations: `ConstantAccentSource`, `StepAccentSource`
   - Global: `extern IAccentSource* global_accent_source`
   
-- **[ShufflePatternWrapper](seqlib/include/sequencer/shuffle.h)** → adapter for shuffle track data
+- **[ShufflePatternWrapper](../include/sequencer/shuffle.h)** → adapter for shuffle track data
   - `set_steps()`, `set_step()`, `update_target()` → syncs to uClock shuffle engine
   - Managed by `ShufflePatternWrapperManager` (array-based)
 
@@ -87,17 +88,17 @@ SeqLib is a hierarchical pattern sequencing library for Arduino/Teensy that orch
 
 | File | Role |
 |------|------|
-| [Sequencer.h](seqlib/include/sequencer/Base/Sequencer.h) | BaseSequencer/SimpleSequencer base contract, tick dispatch logic |
-| [Patterns.h](seqlib/include/sequencer/Base/Patterns.h) | BasePattern/SimplePattern event storage, velocity/accent integration |
-| [Pattern.h](seqlib/include/sequencer/Euclidian/Pattern.h) | EuclidianPattern algorithm, deferred recompute, mutations |
-| [Sequencer.h (Euclidian)](seqlib/include/sequencer/Euclidian/Sequencer.h) | EuclidianSequencer mutation controller, global density groups |
-| [base_outputs.h](seqlib/include/outputs/base_outputs.h) | BaseOutput interface, NullOutput, ISequencerEventReceiver |
-| [output_midi.h](seqlib/include/outputs/output_midi.h) | MIDIBaseOutput, MIDIDrumOutput, MIDINoteOutput, note/velocity logic |
-| [output_processor.h](seqlib/include/outputs/output_processor.h) | BaseOutputProcessor, MIDIOutputProcessor, preset kits |
-| [shuffle.h](seqlib/include/sequencer/shuffle.h) | ShufflePatternWrapper, wrapper manager, uClock integration |
-| [IAccentSource.h](seqlib/include/accent/IAccentSource.h) | Accent interface, ConstantAccentSource, global source |
-| [MultiSequencer.h](seqlib/include/sequencer/Multi/MultiSequencer.h) | Composition pattern wrapping multiple sequencers |
-| [menuitems_sequencer.h](seqlib/include/mymenu/menuitems_sequencer.h) | UI/menu integration for pattern display |
+| [Sequencer.h](../include/sequencer/Base/Sequencer.h) | BaseSequencer/SimpleSequencer base contract, tick dispatch logic |
+| [Patterns.h](../include/sequencer/Base/Patterns.h) | BasePattern/SimplePattern event storage, velocity/accent integration |
+| [Pattern.h](../include/sequencer/Euclidian/Pattern.h) | EuclidianPattern algorithm, deferred recompute, mutations |
+| [Sequencer.h (Euclidian)](../include/sequencer/Euclidian/Sequencer.h) | EuclidianSequencer mutation controller, global density groups |
+| [base_outputs.h](../include/outputs/base_outputs.h) | BaseOutput interface, NullOutput, ISequencerEventReceiver |
+| [output_midi.h](../include/outputs/output_midi.h) | MIDIBaseOutput, MIDIDrumOutput, MIDINoteOutput, note/velocity logic |
+| [output_processor.h](../include/outputs/output_processor.h) | BaseOutputProcessor, MIDIOutputProcessor, preset kits |
+| [shuffle.h](../include/sequencer/shuffle.h) | ShufflePatternWrapper, wrapper manager, uClock integration |
+| [IAccentSource.h](../include/accent/IAccentSource.h) | Accent interface, ConstantAccentSource, global source |
+| [MultiSequencer.h](../include/sequencer/Multi/MultiSequencer.h) | Composition pattern wrapping multiple sequencers |
+| [menuitems_sequencer.h](../include/mymenu/menuitems_sequencer.h) | UI/menu integration for pattern display |
 
 ---
 
@@ -224,7 +225,7 @@ MultiSequencer (optional wrapper) OR direct BaseSequencer
    - Would allow other timing engines (Teensy, generic MIDI clock)
    - Candidates: DAW sync, hardware groove boxes, custom groove libraries
 
-5. **Menu Integration** ([menuitems_*.h](seqlib/include/mymenu))
+5. **Menu Integration** ([menuitems_*.h](../include/mymenu))
    - PatternDisplay, EuclidianPatternMenuItems, etc. are tied to mymenu library
    - Could extract pattern rendering logic into display-agnostic contract
    - Candidates: web UI, OLED screens, hardware encoders
