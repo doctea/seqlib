@@ -26,4 +26,6 @@ jobs:
         run: python seqlib/test/direct_controls_host_test.py
       - name: Legato
         run: python seqlib/test/legato_host_test.py
+      - name: Acid pattern
+        run: python seqlib/test/acid_pattern_host_test.py
       # test/control_binding_host_test.py is left out until set_base_argument() exists.

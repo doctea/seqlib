@@ -34,6 +34,7 @@ See [docs/architecture.md](docs/architecture.md) for the full class map and data
 |---|---|
 | `EuclidianSequencer` + `EuclidianPattern` | Euclidean rhythms that mutate each phrase from a seed. Density groups let one control (or CV) thin or fill several tracks together. Seed lock freezes the current variation. |
 | `TuringMachinePattern` | Shift-register style random patterns with a probability control and per-step mutation locks |
+| `AcidPattern` | TB-303 style notes, accents, slides and ties, with a random pattern generator ported from [Aciduino](https://github.com/midilab/aciduino) |
 | `AntTrailPattern` | A probability grid that reinforces steps that fire and lets others evaporate, so rhythms evolve slowly |
 | `MultiSequencer` | Runs several sequencers as one, flattening their patterns into a single list |
 | `SimpleSequencer` / `SimplePattern` | Base classes for writing your own |
