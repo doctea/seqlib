@@ -96,9 +96,44 @@ class MIDIOutputProcessor : public BaseOutputProcessor
         return this->nodes;
     }
 
+    #ifdef ENABLE_SCALES
+        // Off by default. When on, a change of key or chord moves notes that are already held to
+        // their new pitches, as Penfield's MIDI matrix does for the notes it routes. Leave it off
+        // where something downstream already does that (Penfield). The move happens at the next
+        // process(), and outputs that start or end a note that time are left alone.
+        bool requantise_held_notes = false;
+        bool requantise_due = false;
+
+        void set_requantise_held_notes(bool requantise) {
+            this->requantise_held_notes = requantise;
+        }
+        bool is_requantise_held_notes() {
+            return this->requantise_held_notes;
+        }
+
+        void requantise_held_notes_if_due() {
+            if (!this->requantise_due)
+                return;
+            this->requantise_due = false;
+            for (auto* o : *this->nodes) {
+                if (o == nullptr)
+                    continue;
+                if (
+                    o->should_go_on()
+                    || o->should_go_off()
+                )
+                    continue;
+                o->requantise_held_note();
+            }
+        }
+    #endif
+
     // ask all the nodes to do their thing; send the results out to our output device
     virtual void process() {
         Debug_println("process-->");
+        #ifdef ENABLE_SCALES
+            this->requantise_held_notes_if_due();
+        #endif
         //static int count = 0;
         //midi->sendNoteOff(35 + count, 0, 1);
         /*for (int i = 0 ; i < this->nodes.size() ; i++) {
@@ -162,6 +197,8 @@ class MIDIOutputProcessor : public BaseOutputProcessor
                 if (o!=nullptr)
                     o->notify_harmony_changed(scale, chord);
             }
+            if (this->requantise_held_notes)
+                this->requantise_due = true;
         }
     #endif
 

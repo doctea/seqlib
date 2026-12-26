@@ -130,10 +130,45 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
         }
 
         if (this->event_value_1 > 0 && is_valid_note(note)) {
+            this->held_event_value_3 = this->event_value_3;
+            this->held_velocity = velocity;
             this->chord_player.trigger_on_for_pitch(note, velocity, this->chord_player.get_selected_chord(), this->chord_player.get_inversion());
         }
 
         this->reset();
+    }
+
+    // The key or chord changed: move the held chord, keeping the notes it shares with the new one.
+    virtual void requantise_held_note() override {
+        if (!this->enabled)
+            return;
+        if (!is_valid_note(this->chord_player.current_note))
+            return;
+
+        int8_t pitch = conductor->get_chord_root();
+        if (is_valid_note(this->held_event_value_3))
+            pitch = this->held_event_value_3;
+        if (!is_valid_note(pitch))
+            return;
+        if (!this->chord_player.is_playing_chord) {
+            // a single note: play it again (trigger_on_for_pitch quantises it and stops the old one)
+            this->chord_player.trigger_on_for_pitch(
+                pitch,
+                this->held_velocity,
+                this->chord_player.get_selected_chord(),
+                this->chord_player.get_inversion()
+            );
+            return;
+        }
+        if (this->chord_player.is_quantise())
+            pitch = quantise_pitch_to_scale(pitch, this->chord_player.scale_root, this->chord_player.scale);
+        this->chord_player.change_chord_keeping_held_notes(
+            pitch,
+            this->chord_player.get_selected_chord(),
+            this->chord_player.get_inversion(),
+            this->held_velocity
+        );
+        this->chord_player.current_note = pitch;
     }
 
     #ifdef ENABLE_SCREEN

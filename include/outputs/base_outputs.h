@@ -82,6 +82,10 @@ class BaseOutput : public ISequencerEventReceiver
         virtual void notify_harmony_changed(const scale_identity_t&scale, const chord_identity_t& chord) {
             // do something with the knowledge that harmony has changed
         }
+        // The key or chord changed while a note may be held: move it to its new pitch. Only called
+        // when the output processor's requantise_held_notes is on (see MIDIOutputProcessor).
+        virtual void requantise_held_note() {
+        }
     #endif
 
     // -1 means "not a MIDI-note-based output"; overridden by MIDIBaseOutput.

@@ -68,6 +68,9 @@ class MIDIBaseOutput : public BaseOutput {
     public:
     
     int8_t note_number = NOTE_OFF, last_note_number = NOTE_OFF;
+    // what the held note was asked for and its velocity, to work its pitch out again (requantise)
+    int_fast8_t held_event_value_3 = 0;
+    int_fast8_t held_velocity = 0;
     int_fast8_t channel = 1;
     int_fast8_t event_value_1 = 0;
     int_fast8_t event_value_2 = 0;
@@ -127,6 +130,8 @@ class MIDIBaseOutput : public BaseOutput {
             if (is_enabled() && is_valid_note(note_number)) {
                 Debug_printf("\t\tMIDIBaseOutput#process: goes on note\t%i\t(%s) \n", note_number, get_note_name_c(note_number));
                 set_last_note_number(note_number);
+                this->held_event_value_3 = this->event_value_3;
+                this->held_velocity = this->event_value_4;
                 output_wrapper->sendNoteOn(note_number, this->event_value_4, get_channel());
                 this->has_gone_on = true;
             }
@@ -374,6 +379,38 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                     this->get_effective_scale_number()
                 );
             }
+
+            #ifdef ENABLE_SCALES
+                // Work the held note's pitch out again with the new key or chord, and move it if it changed.
+                virtual void requantise_held_note() override {
+                    if (!this->is_enabled())
+                        return;
+                    const int8_t old_note = this->get_last_note_number();
+                    if (!is_valid_note(old_note))
+                        return;
+                    if (!this->uses_own_quantiser())
+                        return;
+                    if (
+                        !this->is_quantise()
+                        && !this->uses_scale_for_generation()
+                    )
+                        return;
+
+                    const int_fast8_t event_value_3 = this->event_value_3;
+                    this->event_value_3 = this->held_event_value_3;
+                    const int8_t new_note = this->get_note_number();
+                    this->event_value_3 = event_value_3;
+
+                    if (
+                        !is_valid_note(new_note)
+                        || new_note == old_note
+                    )
+                        return;
+                    output_wrapper->sendNoteOff(old_note, 0, this->get_channel());
+                    output_wrapper->sendNoteOn(new_note, this->held_velocity, this->get_channel());
+                    this->set_last_note_number(new_note);
+                }
+            #endif
 
             scale_index_t get_scale_number() {
                 return scale_number;
