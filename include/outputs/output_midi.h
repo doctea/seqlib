@@ -530,6 +530,9 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             "MIDINoteOutput",
                             nullptr,
                             [=](bool value) -> void {
+                                // "Quantise Mode" is saved too: loading this mustn't turn a chord mode back into scale
+                                if (value && this->get_quantise_mode() != QUANTISE_MODE_NONE)
+                                    return;
                                 this->set_quantise(value);
                             },
                             [=](void) -> bool {

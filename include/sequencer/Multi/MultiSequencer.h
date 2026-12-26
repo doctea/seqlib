@@ -163,18 +163,12 @@ class MultiSequencer : public SimpleSequencer
             // save/load system, so we call register_child for each of them instead 
             //BaseSequencer::setup_saveable_settings();   
 
-            // todo: remove rp2040-specify code
-
             Serial_printf("\n=== MultiSequencer::setup_saveable_settings() for sequencer %p with %i child sequencers...\n", this, this->sequencers->size()); Serial_flush();
-            uint_fast8_t seq_idx = 0;
             for (auto* s : *this->sequencers) {
                 if (s==nullptr) continue;
-                Serial_printf("    register_child(child_sequencer[%u]) before: %u\n", (unsigned)seq_idx, rp2040.getFreeHeap());
                 register_child(s);
-                Serial_printf("    register_child(child_sequencer[%u]) after: %u\n", (unsigned)seq_idx, rp2040.getFreeHeap());
-                seq_idx++;
             }
-            Serial_printf("=== MultiSequencer::setup_saveable_settings() done for sequencer %p, free ram is %u\n\n", this, rp2040.getFreeHeap()); Serial_flush();
+            Serial_printf("=== MultiSequencer::setup_saveable_settings() done for sequencer %p\n\n", this); Serial_flush();
             Serial_flush();
         }
     #endif
