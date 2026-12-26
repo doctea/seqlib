@@ -113,6 +113,11 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
         return true;
     }
 
+    // the chord player always ends one chord before starting the next
+    virtual bool supports_legato() const override {
+        return false;
+    }
+
     virtual void process() override {
         BaseOutput::process();
 

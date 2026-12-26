@@ -54,6 +54,18 @@ class BaseOutput : public ISequencerEventReceiver
     virtual bool should_go_on() = 0;
     virtual bool should_go_off() = 0;
 
+    // Legato: a new note starts before the held one ends, so the gate stays open between them.
+    // True if this output can do that; if not, the calls below change nothing.
+    virtual bool supports_legato() const {
+        return false;
+    }
+    // The output's own setting: every note runs into the next one, whichever pattern plays it.
+    virtual bool is_legato() const {
+        return false;
+    }
+    // Play only the next note-on legato (eg a pattern with a slide on just this step).
+    virtual void slide_next_note() {}
+
     virtual void stop() {};
     virtual void process() {
         this->has_gone_on = false;

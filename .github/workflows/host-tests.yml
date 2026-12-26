@@ -15,9 +15,15 @@ jobs:
         with:
           repository: doctea/foundling
           path: foundling
+      - uses: actions/checkout@v4
+        with:
+          repository: doctea/midihelpers
+          path: midihelpers
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
       - name: Euclidean direct controls
         run: python seqlib/test/direct_controls_host_test.py
+      - name: Legato
+        run: python seqlib/test/legato_host_test.py
       # test/control_binding_host_test.py is left out until set_base_argument() exists.

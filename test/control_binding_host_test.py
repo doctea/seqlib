@@ -67,6 +67,8 @@ SOURCE = r'''
 const char* BasePattern::get_output_label() { return "test"; }
 BaseOutput* BasePattern::find_output_by_name(const char*) const { return nullptr; }
 void BasePattern::set_output_by_name(const char*) {}
+void SimplePattern::process_step(int) {}
+bool SimplePattern::should_slide_from_step(int) { return false; }
 void SimplePattern::trigger_on_for_step(int) {}
 void SimplePattern::trigger_off_for_step(int) {}
 

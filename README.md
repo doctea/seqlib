@@ -41,6 +41,9 @@ See [docs/architecture.md](docs/architecture.md) for the full class map and data
 Supporting features:
 - **Shuffle:** per-track shuffle templates, applied through uClock's shuffle callback (`ENABLE_SHUFFLE`)
 - **Accents:** per-step velocity accents (`ENABLE_ACCENTS`)
+- **Legato:** any pitched output can run each note into the next with its gate held open, whichever
+  pattern plays it (`set_legato()`, or "Legato" in its menu). Patterns can also slide from single
+  steps, by overriding `should_slide_from_step()`
 - **Modulation:** pattern settings exposed as [parameters](https://github.com/doctea/parameters), so CV, LFOs or MIDI CC can drive them (`ENABLE_PARAMETERS`)
 - **Save/load:** every sequencer, pattern and output saves through [saveloadlib](https://github.com/doctea/saveloadlib) (`ENABLE_STORAGE`)
 - **Direct controls:** each `EuclidianPattern` exposes its steps, pulses, rotation and duration
