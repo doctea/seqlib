@@ -158,5 +158,16 @@ int main() {
 		check("changing output ends the note on the old one", rig.recorder.log, "4-40 ");
 		check("the new output then plays normally", rig.run(5, 60), "24+40/100 27-40 48+41/100 51-41 ");
 	}
+	{
+		Rig rig;
+		rig.add_note(0);
+		rig.output->set_legato(true);
+		rig.run(0, 5);
+		rig.recorder.log.clear();
+		rig.output->set_channel(1);
+		check("choosing the same channel again changes nothing", rig.recorder.log, "");
+		rig.output->set_channel(2);
+		check("changing channel ends the held note", rig.recorder.log, "4-40 ");
+	}
 	return 0;
 }

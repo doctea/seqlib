@@ -46,7 +46,7 @@ void TuringMachinePattern::trigger_off_for_step(int step) {
 
     void TuringMachinePattern::create_menu_items(Menu *menu, int pattern_index, BaseSequencer *target_sequencer, int combine_setting, const char *group_name) {
         char label[MENU_C_MAX];
-        snprintf(label, MENU_C_MAX, "TM %i", pattern_index);
+        snprintf(label, MENU_C_MAX, "TM %i", pattern_index + SEQLIB_FIRST_PATTERN_NUMBER);
         menu->add_page(label, this->get_colour(), false, group_name);
 
         menu->add(new PatternDisplay(label, this, false, false));
@@ -96,7 +96,7 @@ void TuringMachinePattern::trigger_off_for_step(int step) {
                     menu->add(new SeparatorMenuItem("Modulation"));
                 }
             } else {
-                snprintf(label, MENU_C_MAX, "%s%i mod", this->get_parameter_label_prefix(), pattern_index);
+                snprintf(label, MENU_C_MAX, "%s%i mod", this->get_parameter_label_prefix(), pattern_index + SEQLIB_FIRST_PATTERN_NUMBER);
                 menu->add_page(label, this->get_colour(), false, group_name);
             }
             ParameterList *parameters = this->getParameters(pattern_index);

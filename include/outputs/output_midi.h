@@ -101,6 +101,13 @@ class MIDIBaseOutput : public BaseOutput {
     virtual int_fast8_t get_channel() override {
         return this->channel;
     }
+    // ends the held note first, as its note off has to go to the old channel
+    virtual void set_channel(int_fast8_t channel) {
+        if (channel == this->channel)
+            return;
+        this->stop();
+        this->channel = channel;
+    }
 
     virtual void stop() override {
         if(is_valid_note(last_note_number)) {
@@ -215,7 +222,7 @@ class MIDIBaseOutput : public BaseOutput {
                     "MIDIBaseOutput",
                     &this->channel,
                     [=](int_fast8_t value) -> void {
-                        this->channel = value;
+                        this->set_channel(value);
                     }, 
                     [=](void) -> int_fast8_t {
                         return this->channel;

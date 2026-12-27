@@ -218,7 +218,7 @@ void AcidPattern::trigger_on_for_step(int step) {
 		const char* group_name
 	) {
 		char label[MENU_C_MAX];
-		snprintf(label, MENU_C_MAX, "Acid %i", pattern_index);
+		snprintf(label, MENU_C_MAX, "Acid %i", pattern_index + SEQLIB_FIRST_PATTERN_NUMBER);
 		menu->add_page(label, this->get_colour(), false, group_name);
 
 		menu->add(new PatternDisplay(label, this, false, false));

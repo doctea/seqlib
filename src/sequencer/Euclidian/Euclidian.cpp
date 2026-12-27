@@ -239,7 +239,7 @@
 
         void EuclidianPattern::create_menu_items(Menu *menu, int pattern_index, BaseSequencer *target_sequencer, int combine_setting, const char *group_name) {
             char label[MENU_C_MAX];
-            snprintf(label, MENU_C_MAX, "%s%i", target_sequencer->get_default_pattern_label_prefix(), pattern_index);
+            snprintf(label, MENU_C_MAX, "%s%i", target_sequencer->get_default_pattern_label_prefix(), pattern_index + SEQLIB_FIRST_PATTERN_NUMBER);
             menu->add_page(label, this->get_colour(), false, group_name);
 
             EuclidianPatternControl *epc = new EuclidianPatternControl(label, this, target_sequencer);
@@ -250,7 +250,7 @@
                     menu->add(new SeparatorMenuItem("Modulation"));
                 }
             } else {
-                snprintf(label, MENU_C_MAX, "%s%i mod", target_sequencer->get_default_pattern_label_prefix(), pattern_index);
+                snprintf(label, MENU_C_MAX, "%s%i mod", target_sequencer->get_default_pattern_label_prefix(), pattern_index + SEQLIB_FIRST_PATTERN_NUMBER);
                 menu->add_page(label, this->get_colour(), false, group_name);
             }
 
@@ -294,7 +294,7 @@
             menu->add_page(group_name, TFT_CYAN, true, group_name);
             for (unsigned int i = 0 ; i < this->get_number_patterns() ; i++) {
                 char label[MENU_C_MAX];
-                snprintf(label, MENU_C_MAX, "%s%i", this->get_default_pattern_label_prefix(), i);
+                snprintf(label, MENU_C_MAX, "%s%i", this->get_default_pattern_label_prefix(), (int)i + SEQLIB_FIRST_PATTERN_NUMBER);
                 menu->add(new PatternDisplay(label, this->get_pattern(i)));
                 this->get_pattern(i)->set_colour(menu->get_next_colour());
             }

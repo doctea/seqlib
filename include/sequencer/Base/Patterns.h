@@ -39,6 +39,11 @@
 
 #define MAX_STEPS TIME_SIG_MAX_STEPS_PER_BAR
 
+// The number shown for the first pattern, in menus and parameter labels. Saved settings always count from 0.
+#ifndef SEQLIB_FIRST_PATTERN_NUMBER
+    #define SEQLIB_FIRST_PATTERN_NUMBER 0
+#endif
+
 class BaseOutput;
 class BaseSequencer;
 
@@ -83,9 +88,31 @@ class BasePattern
     }
     virtual const char *make_parameter_label(const char *parameter_name, int parameter_index) {
         static char buffer[64];
-        snprintf(buffer, sizeof(buffer), "%s%i %s", this->get_parameter_label_prefix(), parameter_index, parameter_name);
+        snprintf(buffer, sizeof(buffer), "%s%i %s", this->get_parameter_label_prefix(), parameter_index + SEQLIB_FIRST_PATTERN_NUMBER, parameter_name);
         return buffer;
     }
+
+    #if defined(ENABLE_STORAGE) && defined(ENABLE_PARAMETERS)
+        // Parameters are saved under their label. Save under the number counted from 0, whatever is shown,
+        // so that changing SEQLIB_FIRST_PATTERN_NUMBER doesn't lose saved values.
+        void set_parameter_save_name(FloatParameter *parameter, int pattern_index) {
+            const char *shown_prefix = this->make_parameter_label("", pattern_index);
+            const size_t shown_prefix_length = strlen(shown_prefix);
+            if (strncmp(parameter->label, shown_prefix, shown_prefix_length) != 0)
+                return;
+
+            char save_name[MAX_PARAMETER_NAME_LENGTH];
+            snprintf(
+                save_name,
+                sizeof(save_name),
+                "%s%i %s",
+                this->get_parameter_label_prefix(),
+                pattern_index,
+                parameter->label + shown_prefix_length
+            );
+            parameter->set_path_segment(save_name);
+        }
+    #endif
 
     virtual void set_available_outputs(GenericList<BaseOutput*> *available_outputs) {
         this->available_outputs = available_outputs;
@@ -300,6 +327,7 @@ class BasePattern
                 ParameterList *parameters = this->getParameters(pattern_index);
                 if (parameters!=nullptr) {
                     for (auto* param : *parameters) {
+                        this->set_parameter_save_name(param, pattern_index);
                         register_child(param);
                     }
                 }
@@ -520,7 +548,7 @@ class SimplePattern : public BasePattern {
         char cached_label[MENU_C_MAX/2];
         virtual const char *get_label() override {
             if (last_known_output!=this->target) {
-                snprintf(cached_label, MENU_C_MAX/2, "#%u: %s", this->pattern_index, this->target->get_output_label());
+                snprintf(cached_label, MENU_C_MAX/2, "#%u: %s", this->pattern_index + SEQLIB_FIRST_PATTERN_NUMBER, this->target->get_output_label());
                 //snprintf(cached_label, MENU_C_MAX/2, "%s", this->target->get_output_label()); // todo: hmm this seemed to be significantly faster to render - maybe because its twice the text to render?
                 last_known_output = this->target;
             }
