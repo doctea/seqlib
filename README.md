@@ -146,7 +146,7 @@ lib_deps =
 | `NUM_GLOBAL_DENSITY_GROUPS` | Number of density groups |
 | `NUMBER_SHUFFLE_PATTERNS` | Number of shuffle templates (default 1) |
 | `SEQLIB_EXTERNAL_NOTE_QUANTISE` | Note outputs skip their own quantiser, for projects that quantise elsewhere |
-| `SEQLIB_FIRST_PATTERN_NUMBER` | The number shown for the first pattern: 0 (default) or 1. Saved settings aren't affected |
+| `SEQLIB_FIRST_PATTERN_NUMBER` | The number of the first pattern: 0 (default) or 1. Also changes the names pattern parameters are saved under |
 | `SEQLIB_DISABLE_PATTERN_EUCLIDIAN_PARAMETERS` | Don't create modulatable parameters for each Euclidean pattern, to save memory |
 
 ## Tests

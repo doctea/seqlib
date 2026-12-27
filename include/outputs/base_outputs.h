@@ -44,16 +44,8 @@ class BaseOutput : public ISequencerEventReceiver
     
     //virtual void receive_event(int_fast8_t event_value_1, int_fast8_t event_value_2, int_fast8_t event_value_3, int_fast8_t event_value_4) = 0;
     virtual void reset() = 0;
-    // The save name counts too: to rename an output without breaking saved projects, give it the new label
-    // and set_path_segment() to the old one.
     virtual bool matches_label(const char *compare) {
-        if (strcmp(compare, this->label)==0)
-            return true;
-        #ifdef ENABLE_STORAGE
-            return strcmp(compare, this->get_path_segment())==0;
-        #else
-            return false;
-        #endif
+        return strcmp(compare, this->label)==0;
     }
 
     virtual bool has_gone_on_this_time() {

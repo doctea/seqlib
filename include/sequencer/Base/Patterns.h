@@ -39,7 +39,8 @@
 
 #define MAX_STEPS TIME_SIG_MAX_STEPS_PER_BAR
 
-// The number shown for the first pattern, in menus and parameter labels. Saved settings always count from 0.
+// The number of the first pattern in menus and parameter labels. Parameters are saved under their labels, so
+// changing this in a project with saved files loses their pattern parameters, unless it renames them as they load.
 #ifndef SEQLIB_FIRST_PATTERN_NUMBER
     #define SEQLIB_FIRST_PATTERN_NUMBER 0
 #endif
@@ -91,28 +92,6 @@ class BasePattern
         snprintf(buffer, sizeof(buffer), "%s%i %s", this->get_parameter_label_prefix(), parameter_index + SEQLIB_FIRST_PATTERN_NUMBER, parameter_name);
         return buffer;
     }
-
-    #if defined(ENABLE_STORAGE) && defined(ENABLE_PARAMETERS)
-        // Parameters are saved under their label. Save under the number counted from 0, whatever is shown,
-        // so that changing SEQLIB_FIRST_PATTERN_NUMBER doesn't lose saved values.
-        void set_parameter_save_name(FloatParameter *parameter, int pattern_index) {
-            const char *shown_prefix = this->make_parameter_label("", pattern_index);
-            const size_t shown_prefix_length = strlen(shown_prefix);
-            if (strncmp(parameter->label, shown_prefix, shown_prefix_length) != 0)
-                return;
-
-            char save_name[MAX_PARAMETER_NAME_LENGTH];
-            snprintf(
-                save_name,
-                sizeof(save_name),
-                "%s%i %s",
-                this->get_parameter_label_prefix(),
-                pattern_index,
-                parameter->label + shown_prefix_length
-            );
-            parameter->set_path_segment(save_name);
-        }
-    #endif
 
     virtual void set_available_outputs(GenericList<BaseOutput*> *available_outputs) {
         this->available_outputs = available_outputs;
@@ -327,7 +306,6 @@ class BasePattern
                 ParameterList *parameters = this->getParameters(pattern_index);
                 if (parameters!=nullptr) {
                     for (auto* param : *parameters) {
-                        this->set_parameter_save_name(param, pattern_index);
                         register_child(param);
                     }
                 }
