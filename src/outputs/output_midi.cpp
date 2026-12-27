@@ -105,6 +105,13 @@
         SubMenuItemBar *midi_settings_bar = new SubMenuItemBar("MIDI settings", true, false);
         midi_settings_bar->add(new DirectNumberControl<int_fast8_t>("MIDI Channel", &this->channel, this->channel, (int_fast8_t)1, (int_fast8_t)16));
         midi_settings_bar->add(new DirectNumberControl<int_fast8_t>("Octave", &this->octave, this->octave, (int_fast8_t)0, (int_fast8_t)10));
+        if (this->supports_legato()) {
+            midi_settings_bar->add(new LambdaToggleControl(
+                "Legato",
+                [=](bool value) -> void { this->set_legato(value); },
+                [=]() -> bool { return this->is_legato(); }
+            ));
+        }
         menu->add(midi_settings_bar);
     }
 

@@ -81,6 +81,8 @@ class MIDIBaseOutput : public BaseOutput {
     // event_value_3 = note value (0-127)
     // event_value_4 = velocity value (0-127)
 
+    bool slide_requested = false;   // see slide_next_note()
+
     IMIDINoteAndCCTarget *output_wrapper; // = nullptr;
 
     MIDIBaseOutput(const char *label, IMIDINoteAndCCTarget *output_wrapper, int_fast8_t note_number, int_fast8_t channel = 1) 
@@ -106,6 +108,33 @@ class MIDIBaseOutput : public BaseOutput {
             this->set_last_note_number(NOTE_OFF);
         }
     }
+
+    // switching an output off ends its note, which would otherwise be left hanging
+    virtual void set_enabled(bool state) override {
+        if (this->enabled && !state)
+            this->stop();
+        BaseOutput::set_enabled(state);
+    }
+
+    virtual void slide_next_note() override {
+        this->slide_requested = true;
+    }
+
+    // Move the held note to a new pitch. Legato starts the new note before ending the old one, and
+    // leaves a repeated pitch sounding as one long note; otherwise the old note ends first.
+    virtual void move_held_note(int8_t new_note, int8_t velocity, bool legato) {
+        const int8_t old_note = this->get_last_note_number();
+        if (legato && new_note == old_note)
+            return;
+
+        if (!legato)
+            this->stop();
+        this->output_wrapper->sendNoteOn(new_note, velocity, this->get_channel());
+        if (legato && is_valid_note(old_note))
+            this->output_wrapper->sendNoteOff(old_note, 0, this->get_channel());
+        this->set_last_note_number(new_note);
+    }
+
     virtual void process() override {
         BaseOutput::process();
 
@@ -120,7 +149,10 @@ class MIDIBaseOutput : public BaseOutput {
             }
         }
         if (this->is_enabled() && should_go_on()) {
-            this->stop();
+            const bool legato = this->supports_legato()
+                && (this->slide_requested || this->is_legato());
+            if (!legato)
+                this->stop();
 
             int8_t note_number = get_note_number();
 
@@ -129,11 +161,12 @@ class MIDIBaseOutput : public BaseOutput {
             //Serial.printf("Sending note on  for node %i on note_number %i chan %i\n", i, o->get_note_number(), o->get_channel());
             if (is_enabled() && is_valid_note(note_number)) {
                 Debug_printf("\t\tMIDIBaseOutput#process: goes on note\t%i\t(%s) \n", note_number, get_note_name_c(note_number));
-                set_last_note_number(note_number);
                 this->held_event_value_3 = this->event_value_3;
                 this->held_velocity = this->event_value_4;
-                output_wrapper->sendNoteOn(note_number, this->event_value_4, get_channel());
+                this->move_held_note(note_number, this->event_value_4, legato);
                 this->has_gone_on = true;
+            } else {
+                this->stop();
             }
             //count += i;
         }
@@ -168,6 +201,7 @@ class MIDIBaseOutput : public BaseOutput {
     // forget the last message
     virtual void reset() {
         this->event_value_1 = this->event_value_2 = this->event_value_3 = this->event_value_4 = 0;
+        this->slide_requested = false;
     }
 
     #ifdef ENABLE_STORAGE
@@ -216,6 +250,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
         int_fast8_t scale_root = SCALE_GLOBAL_ROOT;
         scale_index_t scale_number = SCALE_GLOBAL;
         quantise_mode_t quantise_mode = QUANTISE_MODE_NONE;
+        bool legato = false;
 
         NOTE_LIMIT_MODE lowest_note_mode = NOTE_LIMIT_MODE::IGNORE;
         NOTE_LIMIT_MODE highest_note_mode = NOTE_LIMIT_MODE::IGNORE;
@@ -271,6 +306,16 @@ class MIDIDrumOutput : public MIDIBaseOutput {
         // mode from NOTE_LIMIT_MODE enum (IGNORE or TRANSPOSE)
         virtual void setHighestNoteMode(NOTE_LIMIT_MODE mode) {
             this->highest_note_mode = mode;
+        }
+
+        virtual bool supports_legato() const override {
+            return true;
+        }
+        virtual bool is_legato() const override {
+            return this->legato && this->supports_legato();
+        }
+        virtual void set_legato(bool legato) {
+            this->legato = legato;
         }
 
         virtual int_fast8_t get_octave() {
@@ -406,9 +451,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                         || new_note == old_note
                     )
                         return;
-                    output_wrapper->sendNoteOff(old_note, 0, this->get_channel());
-                    output_wrapper->sendNoteOn(new_note, this->held_velocity, this->get_channel());
-                    this->set_last_note_number(new_note);
+                    this->move_held_note(new_note, this->held_velocity, this->is_legato());
                 }
             #endif
 
@@ -613,6 +656,16 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                             }
                         ), SL_SCOPE_SCENE | SL_SCOPE_CLIP  // allow scale to be saved at scene level, since it's more of a performance setting than a preference setting
                     );
+
+                    if (this->supports_legato()) {
+                        register_setting(
+                            new VarSetting<bool>(
+                                "Legato",
+                                "MIDINoteOutput",
+                                &this->legato
+                            ), SL_SCOPE_SCENE | SL_SCOPE_CLIP
+                        );
+                    }
 
                     this->add_note_limit_saveable_settings();
                 }

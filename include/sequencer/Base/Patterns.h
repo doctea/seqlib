@@ -348,6 +348,38 @@ class SimplePattern : public BasePattern {
         return last_updated_at;
     }
 
+    // Legato: true while the held note is waiting to run into the next one.
+    bool sliding = false;
+
+    // Whether the note on this step should be held until the next one. By default that's up to the
+    // output's legato setting; patterns with slides on some steps can override it.
+    virtual bool should_slide_from_step(int step);
+
+    // How far ahead the next note is. A pattern's only note is followed by itself, a whole pattern
+    // later. 0 if there are no notes.
+    int get_steps_to_next_note(int step) {
+        const int effective_steps = this->get_effective_steps();
+        for (int distance = 1; distance <= effective_steps; ++distance) {
+            if (this->query_note_on_for_step(step + distance))
+                return distance;
+        }
+        return 0;
+    }
+
+    // Called just after a note starts.
+    void hold_until_next_note_if_sliding(int step) {
+        this->sliding = false;
+        if (!this->note_held || !this->should_slide_from_step(step))
+            return;
+        const int distance = this->get_steps_to_next_note(step);
+        if (distance == 0)
+            return;
+        // The next note ends this one. The almost-a-step extra covers it arriving late (shuffle), and
+        // still ends this one if it never comes (eg the pattern changed).
+        this->current_duration = ((distance + 1) * TICKS_PER_STEP) - 1;
+        this->sliding = true;
+    }
+
     // get the step number for this pattern for given tick number
     virtual unsigned int get_step_for_tick(unsigned int tick) {
         // get global step number for this tick, then mod by pattern length in steps to get the step number within this pattern
@@ -383,16 +415,7 @@ class SimplePattern : public BasePattern {
         return (this->events[step].velocity==0);
     }
 
-    virtual void process_step(int step) override {
-        if (this->query_note_on_for_step(step)) {
-            if (this->debug)
-                Debug_printf("\tprocess_step: %s doing trigger_on_for_step for step %u! (ticks=%6u, note_held=%i)\n", this->get_output_label(), step%STEPS_PER_BAR, ticks, this->note_held);
-            if (!this->note_held)
-                this->trigger_on_for_step(step);
-        }
-        //if (debug) Serial.println();
-        //debug = false;
-    }
+    virtual void process_step(int step) override;
     #ifdef ENABLE_SHUFFLE
         virtual void process_step_shuffled(int step) {
             if (this->shuffled_step_end_pending)

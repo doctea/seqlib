@@ -34,6 +34,7 @@ See [docs/architecture.md](docs/architecture.md) for the full class map and data
 |---|---|
 | `EuclidianSequencer` + `EuclidianPattern` | Euclidean rhythms that mutate each phrase from a seed. Density groups let one control (or CV) thin or fill several tracks together. Seed lock freezes the current variation. |
 | `TuringMachinePattern` | Shift-register style random patterns with a probability control and per-step mutation locks |
+| `AcidPattern` | TB-303 style notes, accents, slides and ties, with a random pattern generator ported from [Aciduino](https://github.com/midilab/aciduino) |
 | `AntTrailPattern` | A probability grid that reinforces steps that fire and lets others evaporate, so rhythms evolve slowly |
 | `MultiSequencer` | Runs several sequencers as one, flattening their patterns into a single list |
 | `SimpleSequencer` / `SimplePattern` | Base classes for writing your own |
@@ -41,6 +42,9 @@ See [docs/architecture.md](docs/architecture.md) for the full class map and data
 Supporting features:
 - **Shuffle:** per-track shuffle templates, applied through uClock's shuffle callback (`ENABLE_SHUFFLE`)
 - **Accents:** per-step velocity accents (`ENABLE_ACCENTS`)
+- **Legato:** any pitched output can run each note into the next with its gate held open, whichever
+  pattern plays it (`set_legato()`, or "Legato" in its menu). Patterns can also slide from single
+  steps, by overriding `should_slide_from_step()`
 - **Modulation:** pattern settings exposed as [parameters](https://github.com/doctea/parameters), so CV, LFOs or MIDI CC can drive them (`ENABLE_PARAMETERS`)
 - **Save/load:** every sequencer, pattern and output saves through [saveloadlib](https://github.com/doctea/saveloadlib) (`ENABLE_STORAGE`)
 - **Direct controls:** each `EuclidianPattern` exposes its steps, pulses, rotation and duration

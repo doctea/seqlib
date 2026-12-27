@@ -22,6 +22,25 @@ const char *BasePattern::get_output_label() {
 }
 
 
+bool SimplePattern::should_slide_from_step(int step) {
+    return this->output != nullptr && this->output->is_legato();
+}
+
+void SimplePattern::process_step(int step) {
+    if (this->query_note_on_for_step(step)) {
+        if (this->debug)
+            Debug_printf("\tprocess_step: %s doing trigger_on_for_step for step %u! (ticks=%6u, note_held=%i)\n", this->get_output_label(), step%STEPS_PER_BAR, ticks, this->note_held);
+        if (this->note_held && this->sliding && this->output != nullptr)
+            this->output->slide_next_note();
+        if (!this->note_held || this->sliding) {
+            this->trigger_on_for_step(step);
+            this->hold_until_next_note_if_sliding(step);
+        }
+    }
+    //if (debug) Serial.println();
+    //debug = false;
+}
+
 void SimplePattern::trigger_on_for_step(int step) {
     this->triggered_on_step = step;
     this->triggered_on_tick = ticks;
