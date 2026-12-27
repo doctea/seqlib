@@ -22,6 +22,20 @@ const char *BasePattern::get_output_label() {
 }
 
 
+void SimplePattern::set_output(BaseOutput *output) {
+    BaseOutput *previous_output = this->output;
+    const bool release_previous = this->note_held && previous_output != nullptr && previous_output != output;
+
+    // The clock interrupt may start a note at any point here, so forget the held note first.
+    if (release_previous) {
+        this->note_held = false;
+        this->sliding = false;
+    }
+    BasePattern::set_output(output);
+    if (release_previous)
+        previous_output->stop();
+}
+
 bool SimplePattern::should_slide_from_step(int step) {
     return this->output != nullptr && this->output->is_legato();
 }

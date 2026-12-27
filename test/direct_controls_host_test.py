@@ -69,6 +69,7 @@ BaseOutput* BasePattern::find_output_by_name(const char*) const { return nullptr
 void BasePattern::set_output_by_name(const char*) {}
 void SimplePattern::process_step(int) {}
 bool SimplePattern::should_slide_from_step(int) { return false; }
+void SimplePattern::set_output(BaseOutput* output) { BasePattern::set_output(output); }
 void SimplePattern::trigger_on_for_step(int) {}
 void SimplePattern::trigger_off_for_step(int) {}
 

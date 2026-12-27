@@ -348,6 +348,9 @@ class SimplePattern : public BasePattern {
         return last_updated_at;
     }
 
+    // Changing output ends the note held on the old one, which nothing else would.
+    virtual void set_output(BaseOutput *output) override;
+
     // Legato: true while the held note is waiting to run into the next one.
     bool sliding = false;
 

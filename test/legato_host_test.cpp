@@ -144,5 +144,19 @@ int main() {
 		rig.output->requantise_held_note();
 		check("key change, legato on: gate stays open", rig.recorder.log, "4+40/100 4-41 ");
 	}
+	{
+		Rig rig;
+		AlternatingOutput other("other", &rig.recorder);
+		other.set_octave(0);
+		rig.add_note(0);
+		rig.output->set_legato(true);
+		rig.run(0, 5);
+		rig.recorder.log.clear();
+		rig.pattern->set_output(rig.output);
+		check("choosing the same output again changes nothing", rig.recorder.log, "");
+		rig.pattern->set_output(&other);
+		check("changing output ends the note on the old one", rig.recorder.log, "4-40 ");
+		check("the new output then plays normally", rig.run(5, 60), "24+40/100 27-40 48+41/100 51-41 ");
+	}
 	return 0;
 }
