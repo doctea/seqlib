@@ -9,6 +9,10 @@
         shuffle_pattern_wrapper.shuffled_callback(step, track_number);
     }
 
+    void shuffle_register_with_uclock() {
+        shuffle_pattern_wrapper.register_with_uclock();
+    }
+
     #ifdef ENABLE_SCREEN
 
         #include "mymenu.h"

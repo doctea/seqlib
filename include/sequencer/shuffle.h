@@ -28,6 +28,7 @@
     #endif
 
     void shuffled_callback(uint32_t step, uint8_t track_number);
+    void shuffle_register_with_uclock();
 
     typedef vl::Func<void(uint32_t, uint8_t)> shuffle_callback_def_t;
 
@@ -41,15 +42,17 @@
             int8_t last_sent_step[MAX_SHUFFLE_TEMPLATE_SIZE] = {0};
             uint32_t shuffle_last_changed_at = millis();
     
+            // Doesn't talk to uClock: this runs while globals are being constructed, maybe before uClock
+            // is. The template goes to uClock at the first update_target().
             ShufflePatternWrapper(int8_t track_number) {
                 this->track_number = track_number;
                 for (int i = 0 ; i < MAX_SHUFFLE_TEMPLATE_SIZE ; i++) {
                     set_step(i, 0);
                 }
-                update_target(true);
             }
     
             void set_active(bool active) {
+                shuffle_register_with_uclock();
                 uClock.setShuffle(active, this->track_number);
             }
             bool is_active() {
@@ -96,12 +99,10 @@
                 this->track_number = track_number;
             }
     
+            // Sends the scaled template to uClock too (update_target() was needed after it before).
             void set_amount(float amount) {
                 this->amount = amount;
-                if (this->amount < -0.01f || this->amount > 0.01f)
-                    this->set_active(true);
-                else
-                    this->set_active(false);
+                this->update_target();
             }
             float get_amount() {
                 return amount;
@@ -113,19 +114,31 @@
                     (size > MAX_SHUFFLE_TEMPLATE_SIZE ? MAX_SHUFFLE_TEMPLATE_SIZE : size);
                 bool changed = force || last_sent_size != size;
                 int8_t scaled_steps[MAX_SHUFFLE_TEMPLATE_SIZE] = {0};
-                int i_amount = (int)(this->amount * 1000.0f);
                 for (int i = 0 ; i < size ; i++) {
-                    int t = (int)(step[i] * i_amount) / 1000;
+                    // rounded, not truncated: an amount of 0.748 on a step of 8 is 6, not 5
+                    int t = (int)lroundf(step[i] * this->amount);
                     scaled_steps[i] = t;
                     if (t != last_sent_step[i])
                         changed = true;
                 }
                 if (changed) {
+                    shuffle_register_with_uclock();
                     uClock.setShuffleTemplate(scaled_steps, this->size, this->track_number);
-                    for (int i = 0; i < size; i++)
-                        last_sent_step[i] = scaled_steps[i];
+                    // uClock ignores a template it can't use yet (before setup_uclock(), or offsets too big):
+                    // only count it as sent if uClock has it, so the next update_target() tries again.
+                    bool accepted = true;
+                    for (int i = 0; i < size; i++) {
+                        if (uClock.getShuffleOffset(i, this->track_number) != scaled_steps[i])
+                            accepted = false;
+                    }
+                    if (accepted) {
+                        for (int i = 0; i < size; i++)
+                            last_sent_step[i] = scaled_steps[i];
+                        this->last_sent_size = size;
+                    } else {
+                        this->last_sent_size = -1;
+                    }
                     this->shuffle_last_changed_at = millis();
-                    this->last_sent_size = size;
                 }
                 this->set_active(this->amount < -0.01f || this->amount > 0.01f);
             }
@@ -216,6 +229,14 @@
 
             // register our global shuffle_callback with uClock so that we get told about shuffle events
             // we then dispatch these events to the registered shuffle callbacks
+            this->register_with_uclock();
+        }
+
+        // Tell uClock to call us on shuffled steps. Safe to call again and again: uClock ignores it once
+        // it has our callback. Called again at runtime (update_target(), set_active(), registering a
+        // callback), because this object is a global: if it's constructed before uClock, uClock's own
+        // constructor clears the registration, and shuffle would silently do nothing.
+        void register_with_uclock() {
             uClock.setOnStep(::shuffled_callback, this->number_shuffle_wrappers);
         }
 
@@ -243,6 +264,7 @@
         GenericList<shuffle_callback_def_t*> shuffle_callbacks;
 
         void register_shuffle_callback(shuffle_callback_def_t cb) {
+            this->register_with_uclock();
             shuffle_callbacks.add(new shuffle_callback_def_t(cb));
         }
 
