@@ -72,6 +72,18 @@ class FlexiArpOutput : public MIDINoteOutput
         this->change_every.effective = change_every;
     }
 
+    // Where it starts and how it moves, as the constructor sets them: the degree to start from (from
+    // 1), the next mode, and how many notes between moves (0 never moves). Starts again from there.
+    void set_arp(int8_t degree_base, int8_t next_mode, int8_t change_every) {
+        this->degree_base.source = degree_base;
+        this->degree_base.effective = degree_base;
+        this->next_mode.source = next_mode;
+        this->next_mode.effective = next_mode;
+        this->change_every.source = change_every;
+        this->change_every.effective = change_every;
+        this->reset_arp_counters();
+    }
+
     // flexiarp picks scale/chord degrees, so its scale/chord choice is intrinsic to note generation
     // rather than an optional quantiser; keep it even when SEQLIB_EXTERNAL_NOTE_QUANTISE is defined
     virtual bool uses_own_quantiser() const override {
