@@ -10,7 +10,6 @@
 #define SEQLIB_MUTATE_EVERY_TICK
 
 #include "debug.h"
-#include <LinkedList.h>
 #include "../Base/Patterns.h"
 #include "../Base/Sequencer.h"
 

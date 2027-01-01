@@ -17,7 +17,7 @@ SeqLib is a hierarchical pattern sequencing library for Arduino/Teensy that orch
   - Manages pattern array and coordinates sequencing lifecycle
   - Optional shuffle, time signature, and storage integration
   
-- **[SimpleSequencer](../include/sequencer/Base/Sequencer.h)** → flexible LinkedList-based pattern container
+- **[SimpleSequencer](../include/sequencer/Base/Sequencer.h)** → flexible GenericList-based pattern container
 - **[EuclidianSequencer](../include/sequencer/Euclidian/Sequencer.h)** → specialized for Euclidian patterns with mutation, density groups, seed locking
 - **[MultiSequencer](../include/sequencer/Multi/MultiSequencer.h)** → composition wrapper; aggregates multiple sequencers and flattens their patterns
 
@@ -61,7 +61,7 @@ SeqLib is a hierarchical pattern sequencing library for Arduino/Teensy that orch
   - Optional harmony notifications when scales change
   
 - **[MIDIOutputProcessor](../include/outputs/output_processor.h)** → container for BaseOutput nodes
-  - Holds `LinkedList<BaseOutput*> *nodes`
+  - Holds `GenericList<BaseOutput*> *nodes`
   - `addNode()`, `addDrumNode()` factory methods
   - `process()` → iterates nodes, then calls `reset()` on all
   
