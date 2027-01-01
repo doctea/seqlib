@@ -2,22 +2,15 @@
 
 #include "output_midi.h"
 #include "chord_player.h"
+#include "notetracker.h"
 #include "chord_modulation_parameters.h"
 
 // Output that consumes note events and renders full chords.
 #ifdef ENABLE_SCALES
 class MIDIChordGeneratorOutput : public MIDINoteOutput {
     public:
-    int8_t source_to_output_note[MIDI_NUM_NOTES];
-    uint8_t output_note_refcount[MIDI_NUM_NOTES];
+    NoteTracker sent_notes;     // the chord's notes, and what each was sent as after the octave and limits
     bool chord_modulation_parameters_added = false;
-
-    void reset_note_mappings() {
-        for (size_t i = 0; i < MIDI_NUM_NOTES; i++) {
-            this->source_to_output_note[i] = NOTE_OFF;
-            this->output_note_refcount[i] = 0;
-        }
-    }
 
     int8_t map_output_note(int8_t source_note) {
         if (!is_valid_note(source_note)) {
@@ -43,20 +36,9 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
             return;
         }
 
-        int8_t mapped_note = this->source_to_output_note[source_note];
-        if (!is_valid_note(mapped_note)) {
-            return;
-        }
-
-        this->source_to_output_note[source_note] = NOTE_OFF;
-
-        if (this->output_note_refcount[mapped_note] > 0) {
-            this->output_note_refcount[mapped_note] -= 1;
-        }
-
-        if (this->output_note_refcount[mapped_note] == 0) {
-            this->output_wrapper->sendNoteOff(mapped_note, velocity, this->get_channel());
-        }
+        const int8_t finished_note = this->sent_notes.release(source_note);
+        if (is_valid_note(finished_note))
+            this->output_wrapper->sendNoteOff(finished_note, velocity, this->get_channel());
     }
 
     void emit_limited_note_on(int8_t source_note, uint8_t velocity) {
@@ -75,12 +57,9 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
             return;
         }
 
-        this->source_to_output_note[source_note] = mapped_note;
-
-        if (this->output_note_refcount[mapped_note] == 0) {
+        if (!this->sent_notes.is_sounding(mapped_note))
             this->output_wrapper->sendNoteOn(mapped_note, velocity, this->get_channel());
-        }
-        this->output_note_refcount[mapped_note] += 1;
+        this->sent_notes.press(source_note, mapped_note);
     }
 
     ChordPlayer chord_player = ChordPlayer(
@@ -94,7 +73,6 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
 
     MIDIChordGeneratorOutput(const char *label, IMIDINoteAndCCTarget *output_wrapper, int_fast8_t channel = 1)
         : MIDINoteOutput(label, output_wrapper, channel) {
-        this->reset_note_mappings();
         this->chord_player.set_play_chords(true);
         this->chord_player.set_quantise(true);
         this->chord_player.set_selected_chord(CHORD::TRIAD);
@@ -103,7 +81,7 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
     virtual void set_enabled(bool state) override {
         if (this->enabled && !state) {
             this->chord_player.stop_all();
-            this->reset_note_mappings();
+            this->sent_notes.clear_held();
         }
         BaseOutput::set_enabled(state);
     }
@@ -166,7 +144,7 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
             return;
         }
         if (this->chord_player.is_quantise())
-            pitch = quantise_pitch_to_scale(pitch, this->chord_player.scale_root, this->chord_player.scale);
+            pitch = snap_pitch(pitch, this->chord_player.get_harmony().scale_tones());
         this->chord_player.change_chord_keeping_held_notes(
             pitch,
             this->chord_player.get_selected_chord(),
