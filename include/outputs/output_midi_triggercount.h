@@ -56,7 +56,7 @@ class MIDINoteTriggerCountOutput : public MIDINoteOutput {
             // base note is determined by octave and scale root; 
             // the count of active nodes will be added to this before quantisation 
             // to get the final note number
-            return (octave * 12) + this->get_effective_scale_root();   
+            return (octave * 12) + this->get_harmony().scale.root_note;   
         }
 
         // get the number of outputs that are also triggering this step

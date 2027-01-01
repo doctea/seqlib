@@ -56,21 +56,16 @@ inline bool is_bpm_on_sixteenth(uint32_t tick, uint32_t offset = 0) { return tic
     "menu_messages.h": "#pragma once\n",
     "parameters/Parameter.h": "#pragma once\nclass FloatParameter;\n",
     "parameter_list.h": "#pragma once\n",
-    # quantising is off by default, so it's never reached
+    # the real harmony.h, without the names, menus and globals; there is no global key or chord
     "scales.h": r'''
 #pragma once
 #include "midi_helpers.h"
-typedef int8_t scale_index_t;
-#define SCALE_GLOBAL_ROOT -1
-#define SCALE_GLOBAL -1
-enum quantise_mode_t { QUANTISE_MODE_NONE, QUANTISE_MODE_SCALE, QUANTISE_MODE_CHORD };
-struct scale_identity_t {};
-struct chord_identity_t { bool is_valid_chord() const { return false; } };
-inline chord_identity_t get_global_chord_identity() { return {}; }
-inline int8_t get_effective_scale_root(int8_t root) { return root; }
-inline scale_index_t get_effective_scale_type(scale_index_t scale) { return scale; }
-inline int8_t quantise_pitch_to_scale(int8_t note, int8_t, scale_index_t) { return note; }
-inline int8_t quantise_pitch_to_chord(int8_t note, int8_t, int8_t, scale_index_t, chord_identity_t) { return note; }
+#include "harmony.h"
+inline harmony_t get_global_harmony() {
+    harmony_t harmony;
+    harmony.scale.root_note = SCALE_GLOBAL_ROOT;
+    return harmony;
+}
 ''',
     "GenericList.h": r'''
 #pragma once
@@ -108,6 +103,9 @@ def build_and_run(test, sources=()):
             path = temporary / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="ascii")
+        for source in (midihelpers / "harmony.h", midihelpers.parent / "src" / "harmony.cpp"):
+            (temporary / source.name).write_bytes(source.read_bytes())
+
         # copied, so its own includes find the stand-ins above and not its neighbours
         (temporary / "midi_helpers.h").write_bytes((midihelpers / "midi_helpers.h").read_bytes())
         binary = temporary / "test"
@@ -117,7 +115,7 @@ def build_and_run(test, sources=()):
             "-I", str(temporary), "-I", str(library / "include"), "-I", str(library / "test"),
             str(library / "test" / test),
             *[str(library / "src" / source) for source in sources],
-            str(temporary / "globals.cpp"), "-o", str(binary),
+            str(temporary / "globals.cpp"), str(temporary / "harmony.cpp"), "-o", str(binary),
         ], check=True)
         # patterns are never freed (as on the device), so leaks are expected
         subprocess.run([str(binary)], check=True, env={**os.environ, "ASAN_OPTIONS": "detect_leaks=0"})
