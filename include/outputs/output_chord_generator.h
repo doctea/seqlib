@@ -73,8 +73,7 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
 
     MIDIChordGeneratorOutput(const char *label, IMIDINoteAndCCTarget *output_wrapper, int_fast8_t channel = 1)
         : MIDINoteOutput(label, output_wrapper, channel) {
-        this->chord_player.set_play_chords(true);
-        this->chord_player.set_quantise(true);
+        this->chord_player.set_play_mode(ChordPlayer::play_mode_t::CHORDS);
         this->chord_player.set_selected_chord(CHORD::TRIAD);
     }
 
