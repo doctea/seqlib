@@ -10,6 +10,7 @@
 
 #include "output_midi.h"
 #include "conductor.h"
+#include "module_rng.h"
 
 class MIDIOutputProcessor;
 
@@ -90,6 +91,13 @@ class FlexiArpOutput : public MIDINoteOutput
         return true;
     }
 
+
+    // this output's own random source, for the random modes; its position is the number of random moves
+    ModuleRng rng;
+    virtual void reseed(uint32_t seed) {
+        this->rng.reseed(seed);
+        this->reset_arp_counters();
+    }
 
     virtual void reset_arp_counters() {
         trigger_count = 0;
@@ -202,7 +210,8 @@ class FlexiArpOutput : public MIDINoteOutput
                 if (degree_mod < 0) degree_mod = max_degree - 1;
                 break;
             case RANDOM_WALK:
-                if (random(0, 2) == 0) {
+                this->rng.advance();
+                if (this->rng.range(0, 2) == 0) {
                     degree_mod--;
                 } else {
                     degree_mod++;
@@ -211,7 +220,8 @@ class FlexiArpOutput : public MIDINoteOutput
                 if (degree_mod >= max_degree) degree_mod = 0;
                 break;
             case RANDOM_ANY:
-                degree_mod = random(0, max_degree);
+                this->rng.advance();
+                degree_mod = this->rng.range(0, max_degree);
                 break;
         }
     }
@@ -308,6 +318,14 @@ class FlexiArpOutput : public MIDINoteOutput
         virtual void setup_saveable_settings() override {
             // inherit parent's settings
             MIDINoteOutput::setup_saveable_settings();
+
+            register_setting(new LSaveableSetting<uint32_t>(
+                "Seed",
+                "FlexiArpOutput",
+                nullptr,
+                [=](uint32_t value) -> void { this->rng.load_seed(value); },
+                [=]() -> uint32_t { return this->rng.get_seed(); }
+            ), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
 
             register_setting(
                 new VarSetting<int8_t>(

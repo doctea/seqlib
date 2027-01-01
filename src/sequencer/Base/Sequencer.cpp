@@ -89,6 +89,7 @@ int freeRam();
 
         Serial_printf("\n=== BaseSequencer::setup_saveable_settings() for sequencer %p aka %s with %i patterns, free ram is %u ...\n", this, this->get_path_segment(), this->get_number_patterns(), freeRam()); Serial_flush();
         const size_t pattern_count = this->get_number_patterns();
+        bool seen_unnamed = false;
         for (uint_fast8_t i = 0 ; i < pattern_count ; i++) {
             //if (Serial) Serial.printf("BaseSequencer::setup_saveable_settings() for pattern [%i/%i]...\n", i+1, pattern_count); Serial.flush();
             BasePattern *p = this->get_pattern(i);
@@ -97,6 +98,13 @@ int freeRam();
                 continue;
             }
             // if (Serial) Serial.printf("    register_child(pattern[%u]) before: %u\n", (unsigned)i, freeRam());
+            // Patterns that haven't named themselves would all save under the same path. The first keeps
+            // the empty name, so existing files still load; the rest are named by number.
+            const char *segment = p->get_path_segment();
+            if (segment == nullptr || segment[0] == '\0') {
+                if (seen_unnamed) p->set_path_segment_fmt("pattern_%i", (int)i);
+                seen_unnamed = true;
+            }
             register_child(p);
             p->add_saveable_settings(i);
             // if (Serial) Serial.printf("    register_child(pattern[%u]) after: %u\n", (unsigned)i, freeRam());

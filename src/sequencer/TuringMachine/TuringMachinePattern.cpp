@@ -38,6 +38,7 @@ void TuringMachinePattern::trigger_off_for_step(int step) {
     #include "mymenu_items/ParameterMenuItems_lowmemory.h"
     #include "mymenu/menuitems_sequencer.h"
     #include "mymenu/menuitems_outputselectorcontrol.h"
+    #include "mymenu/menuitems_seed.h"
     // #include "mymenu/menuitems_pattern_euclidian.h"
 
     #ifdef ENABLE_SCALES
@@ -88,6 +89,8 @@ void TuringMachinePattern::trigger_off_for_step(int step) {
         #endif
 
         menu->add(pattern_bar);
+
+        menu->add(create_seed_controls(this));
 
         #ifdef ENABLE_PARAMETERS
             // add parameter modulation controls -- we can choose to combine these on the same page as the main pattern controls, or put them on a separate page with a link from the main one

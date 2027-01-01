@@ -1,6 +1,7 @@
 #pragma once
 
 #include "shared_debug.h"
+#include "module_rng.h"
 #include "Euclidian.h"
 #include "Pattern.h"
 
@@ -386,12 +387,23 @@ class EuclidianSequencer : public SimpleSequencer
         mutate_from_seed_phrase(get_seed_phrase());
     }
 
+    enum RngLane : uint8_t { LANE_MUTATE_PATTERN, LANE_MUTATE_ROLL, LANE_FILL_ROTATE, LANE_FILL_PULSES };
+
+    // This sequencer's random source for a seed phrase. Built afresh from the seed each time, so there
+    // is no state to disturb. The identity picks a separate sequence rather than being added to the
+    // seed: added, identity 2 would play what identity 1 plays a phrase later.
+    ModuleRng get_rng_for(uint32_t seed_phrase) const {
+        return ModuleRng(
+            (uint32_t)seed + (add_phrase_to_seed ? seed_phrase : 0u),
+            add_identity_to_seed ? seed_identity : 0u
+        );
+    }
+
     void mutate_from_seed_phrase(uint32_t seed_phrase) {
         if (!is_mutate_enabled()) return;
         if (reset_before_mutate)
             reset_patterns();
-        unsigned long seed = get_euclidian_seed_for(seed_phrase);
-        randomSeed(seed);
+        const ModuleRng rng = get_rng_for(seed_phrase);
 
         uint_fast8_t effective_mutation_count = this->get_effective_mutation_count();
 
@@ -404,19 +416,17 @@ class EuclidianSequencer : public SimpleSequencer
 
         for (uint_fast8_t i = 0 ; i < effective_mutation_count ; i++) {
 
-            // use the 'seed' (which might be based on bar number, etc) and the pattern number as the
-            // seed for the random number generator to ensure reproducible randomness for this pattern
-            // generate a random pattern index within the mutation range
-            uint_fast8_t ran = random(first_mutation_pattern, last_mutation_pattern);
-            randomSeed(seed + ran);
+            // pick a random pattern within the mutation range, and how to mutate it
+            uint_fast8_t ran = rng.range_at(i, first_mutation_pattern, last_mutation_pattern, LANE_MUTATE_PATTERN);
 
             if (!((EuclidianPattern*)this->get_pattern(ran))->is_locked()) {
-                ((EuclidianPattern*)this->get_pattern(ran))->mutate();
+                ((EuclidianPattern*)this->get_pattern(ran))->mutate(rng.range_at(i, 0, 100, LANE_MUTATE_ROLL));
             }
         }
     }
 
     void do_bar_fill(int bar) {
+        const ModuleRng rng = get_rng_for(get_seed_phrase());
         uint_fast8_t effective_mutation_count = this->get_effective_mutation_count();
 
         uint8_t first_mutation_pattern = mutate_minimum_pattern % this->get_number_patterns();
@@ -428,7 +438,7 @@ class EuclidianSequencer : public SimpleSequencer
 
         for (uint_fast8_t i = 0 ; i < effective_mutation_count ; i++) {
 
-            uint_fast8_t ran = random(first_mutation_pattern, last_mutation_pattern);
+            uint_fast8_t ran = rng.range_at(i, first_mutation_pattern, last_mutation_pattern, LANE_FILL_ROTATE);
             EuclidianPattern *random_pattern = ( EuclidianPattern *)this->get_pattern(ran);
 
             // apply a rotation randomisation by adding 2 to the current rotation
@@ -440,7 +450,7 @@ class EuclidianSequencer : public SimpleSequencer
 
         for (uint_fast8_t i = 0 ; i < effective_mutation_count ; i++) {
 
-            uint_fast8_t ran = random(first_mutation_pattern, last_mutation_pattern);
+            uint_fast8_t ran = rng.range_at(i, first_mutation_pattern, last_mutation_pattern, LANE_FILL_PULSES);
             EuclidianPattern *random_pattern = ( EuclidianPattern *)this->get_pattern(ran);
 
             // apply a pulses randomisation by rotating and attempting to double pulses
