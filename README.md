@@ -153,9 +153,6 @@ lib_deps =
 pattern class. It expects [foundling](https://github.com/doctea/foundling) checked out next to
 this repo.
 
-`test/control_binding_host_test.py` tests a `set_base_argument()` API that isn't in the code yet,
-so it doesn't build at the moment.
-
 ## Licence
 
 Copyright (c) Tristan Rowley.
