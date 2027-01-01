@@ -143,9 +143,7 @@ class MIDIChordGeneratorOutput : public MIDINoteOutput {
             );
             return;
         }
-        if (this->chord_player.is_quantise())
-            pitch = snap_pitch(pitch, this->chord_player.get_harmony().scale_tones());
-        // in a scale without seven notes, that might not be a note that chords are built on
+        // to a note that chords are built on, which for a borrowed chord might not be in the key
         pitch = snap_pitch(pitch, this->chord_player.get_harmony().chord_scale_tones());
         this->chord_player.change_chord_keeping_held_notes(
             pitch,
