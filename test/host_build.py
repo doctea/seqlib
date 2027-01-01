@@ -80,7 +80,6 @@ public:
     typename std::vector<Value>::iterator end() { return values.end(); }
 };
 ''',
-    "LinkedList.h": '#pragma once\n#include "GenericList.h"\ntemplate<typename Value> using LinkedList = GenericList<Value>;\n',
     "globals.cpp": r'''
 #include "clock.h"
 #include "midi_helpers.h"

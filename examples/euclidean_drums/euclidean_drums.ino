@@ -8,7 +8,7 @@
 // hardware. In a real project, send the notes to USB/DIN MIDI and drive on_tick() from
 // midihelpers' clock.
 //
-// Libraries: foundling, midihelpers, seqlib, Functional-Vlpp (doctea fork), LinkedList.
+// Libraries: foundling, midihelpers, seqlib, Functional-Vlpp (doctea fork).
 
 #include <Arduino.h>
 #include "bpm.h"

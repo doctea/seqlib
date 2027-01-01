@@ -56,7 +56,6 @@ public:
     unsigned size() const { return values.size(); }
 };
 ''',
-    "LinkedList.h": '#pragma once\n#include "GenericList.h"\ntemplate<typename Value> using LinkedList = GenericList<Value>;\n',
 }
 
 SOURCE = r'''
