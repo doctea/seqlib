@@ -384,7 +384,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                 // TODO: this should check if we are in (this->quantise_mode == QUANTISE_MODE_CHORD), and if so
                 // then check if a valid chord is set (by checking global chord, for arranger)
 
-                if (this->quantise_mode == QUANTISE_MODE_CHORD && get_global_chord_identity().is_valid_chord())
+                if (this->quantise_mode == QUANTISE_MODE_CHORD && get_global_harmony().chord.is_valid_chord())
                     return true;
                 return false;
             }
@@ -455,11 +455,10 @@ class MIDIDrumOutput : public MIDIBaseOutput {
 
             // this output's key (the global one, where it's set to that) with the global chord
             harmony_t get_harmony() {
-                harmony_t harmony;
-                harmony.scale.root_note = this->get_effective_scale_root();
-                harmony.scale.scale_number = this->get_effective_scale_number();
-                harmony.chord = get_global_harmony().chord;
-                return harmony;
+                harmony_setting_t setting;
+                setting.scale.root_note = this->scale_root;
+                setting.scale.scale_number = this->scale_number;
+                return setting.resolve(get_global_harmony());
             }
             // Chord mode goes to the nearest chord tone within an octave, or to the scale when no chord is set.
             quantiser_t get_quantiser() {
@@ -468,17 +467,6 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                 quantiser.chord_range = 12;
                 quantiser.drop_out_of_range = false;
                 return quantiser;
-            }
-
-            virtual int8_t get_effective_scale_root() {
-                int8_t effective_root = ::get_effective_scale_root(this->scale_root);
-
-                return effective_root;
-            }
-            virtual scale_index_t get_effective_scale_number() {
-                scale_index_t effective_scale = ::get_effective_scale_type(this->scale_number);
-
-                return effective_scale;
             }
 
             int get_scale_root() {

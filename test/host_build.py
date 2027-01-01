@@ -66,9 +66,6 @@ inline harmony_t get_global_harmony() {
     harmony.scale.root_note = SCALE_GLOBAL_ROOT;
     return harmony;
 }
-inline chord_identity_t get_global_chord_identity() { return get_global_harmony().chord; }
-inline int8_t get_effective_scale_root(int8_t root) { return root; }
-inline scale_index_t get_effective_scale_type(scale_index_t scale) { return scale; }
 ''',
     "GenericList.h": r'''
 #pragma once
