@@ -82,19 +82,26 @@ void AcidPattern::generate() {
 	const int highest_note = constrain(lowest_note + this->generator.range, lowest_note + 1, MIDI_MAX_NOTE + 1);
 	const int tone_spacing = 12 / constrain(this->generator.tones, 1, 12);
 
+	// Each step has its own position, so changing one setting leaves the other choices as they were.
+	const uint32_t first_position = this->rng.get_position() << 8;
+	const auto roll = [&](uint8_t step, RngLane lane, int low, int high) -> int {
+		return this->rng.range_at(first_position + step, low, high, lane);
+	};
+	this->rng.advance();
+
 	bool can_tie = false;		// true when the step before is a note, or a tie
 	for (uint8_t step = 0; step < MAX_STEPS; ++step) {
-		if (random(0, 100) >= this->generator.fill) {
-			const bool tie = can_tie && random(0, 100) < this->generator.tie;
+		if (roll(step, LANE_FILL, 0, 100) >= this->generator.fill) {
+			const bool tie = can_tie && roll(step, LANE_TIE, 0, 100) < this->generator.tie;
 			this->set_rest(step, tie);
 			can_tie = tie;
 			continue;
 		}
 
-		int note = random(lowest_note, highest_note);
+		int note = roll(step, LANE_NOTE, lowest_note, highest_note);
 		note -= (note % 12) % tone_spacing;		// keep only every nth semitone, counted from C
-		const bool accent = random(0, 100) < this->generator.accent;
-		const bool slide = random(0, 100) < this->generator.slide;
+		const bool accent = roll(step, LANE_ACCENT, 0, 100) < this->generator.accent;
+		const bool slide = roll(step, LANE_SLIDE, 0, 100) < this->generator.slide;
 		this->set_note(step, note, accent, slide);
 		can_tie = true;
 	}
@@ -179,6 +186,14 @@ void AcidPattern::trigger_on_for_step(int step) {
 		register_setting(new VarSetting<uint8_t>("gen_lowest", "AcidPattern", &this->generator.lowest_note), scope);
 		register_setting(new VarSetting<uint8_t>("gen_range", "AcidPattern", &this->generator.range), scope);
 
+		register_setting(new LSaveableSetting<uint32_t>(
+			"Seed",
+			"AcidPattern",
+			nullptr,
+			[=](uint32_t value) -> void { this->rng.load_seed(value); },
+			[=]() -> uint32_t { return this->rng.get_seed(); }
+		), scope);
+
 		register_setting(new SaveableMIDINoteArraySetting("events", "AcidPattern", this->events, MAX_STEPS), scope);
 		register_setting(new SaveableByteArraySetting<uint8_t>("flags", "AcidPattern", this->flags, MAX_STEPS), scope);
 	}
@@ -191,6 +206,7 @@ void AcidPattern::trigger_on_for_step(int step) {
 	#include "mymenu_items/ParameterMenuItems_lowmemory.h"
 	#include "mymenu/menuitems_sequencer.h"
 	#include "mymenu/menuitems_outputselectorcontrol.h"
+	#include "mymenu/menuitems_seed.h"
 
 	static LambdaNumberControl<uint8_t>* make_generator_control(
 		const char* label,
@@ -259,6 +275,9 @@ void AcidPattern::trigger_on_for_step(int step) {
 			));
 		#endif
 		menu->add(pattern_bar);
+
+		// Generate moves on to the seed's next pattern; Restart goes back to its first
+		menu->add(create_seed_controls(this));
 
 		// used the next time a pattern is generated
 		SubMenuItemBar* chance_bar = new SubMenuItemBar("Generator chances", true, false);

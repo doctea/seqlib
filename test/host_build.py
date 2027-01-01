@@ -1,5 +1,5 @@
 """Builds a small C++ test against the real seqlib code and midihelpers' real midi_helpers.h, with
-stand-ins for the clock and the Arduino core. Needs midihelpers next to seqlib.
+stand-ins for the clock and the Arduino core. Needs midihelpers and foundling next to seqlib.
 Used by the *_host_test.py scripts that import it."""
 import os
 from pathlib import Path
@@ -110,6 +110,8 @@ def build_and_run(test, sources=()):
             path.write_text(content, encoding="ascii")
         # copied, so its own includes find the stand-ins above and not its neighbours
         (temporary / "midi_helpers.h").write_bytes((midihelpers / "midi_helpers.h").read_bytes())
+        module_rng = library.parent / "foundling" / "include" / "module_rng.h"
+        (temporary / "module_rng.h").write_bytes(module_rng.read_bytes())
         binary = temporary / "test"
         subprocess.run([
             os.environ.get("CXX", "g++"), "-std=c++17", "-g", "-w", "-DENABLE_SCALES",
