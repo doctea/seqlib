@@ -99,13 +99,10 @@ class FlexiArpOutput : public MIDINoteOutput
     }
 
     virtual int8_t get_active_max_degree() {
-        if (should_quantise_to_chord()) {
-            chord_identity_t current_global_chord = get_global_chord_identity();
-            chord_t current_chord = chords[current_global_chord.type];
-            return current_chord.num_tones;
-        }
+        if (should_quantise_to_chord())
+            return this->get_harmony().chord_notes().count;
 
-        return PITCHES_PER_SCALE;
+        return this->get_harmony().scale_note_count();      // 7, or 5 in a pentatonic
     }
 
     virtual void on_restart() override {
@@ -225,30 +222,13 @@ class FlexiArpOutput : public MIDINoteOutput
         
         // if its a valid chord, return the note
         if (this->should_quantise_to_chord()) {
-            chord_identity_t current_global_chord = get_global_chord_identity();
-
             // get the pitch for the this->degreeth chord tone
-            chord_instance_t current_chord_instance;
-            current_chord_instance.set_from_chord_identity(
-                current_global_chord, 
-                get_effective_scale_root(), 
-                get_effective_scale_number()
-            );
+            const chord_notes_t chord = this->get_harmony().chord_notes();
+            const int8_t tone = this->get_degree_mod_result() - 1;      // zero-based
+            if (tone >= chord.count)
+                return NOTE_OFF;
 
-            int8_t root_pitch = current_chord_instance.chord_root;
-
-            int8_t degree_to_use = this->get_degree_mod_result();
-
-            int8_t note_to_play = get_quantise_pitch_chord_note(
-                root_pitch,
-                current_global_chord.type, 
-                degree_to_use - 1,                  // zero-based
-                get_effective_scale_root(), 
-                get_effective_scale_number(), 
-                current_chord_instance.chord.inversion
-            );
-
-            note_to_play += octave * 12;
+            int8_t note_to_play = chord.notes[tone] + octave * 12;
 
             note_to_play = apply_note_limits(
                 note_to_play,
@@ -269,13 +249,7 @@ class FlexiArpOutput : public MIDINoteOutput
         // otherwise, return the this->degreeth note of the current scale
         int8_t degree_to_use = this->get_degree_mod_result();
 
-        int8_t note_to_play = quantise_get_root_pitch_for_degree(
-            degree_to_use,      // 1-based
-            this->get_effective_scale_root(),
-            this->get_effective_scale_number()
-        );
-
-        note_to_play += octave * 12;
+        int8_t note_to_play = this->get_harmony().scale_note(degree_to_use, octave);
 
         note_to_play = apply_note_limits(
             note_to_play,

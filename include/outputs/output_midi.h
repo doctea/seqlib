@@ -384,7 +384,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                 // TODO: this should check if we are in (this->quantise_mode == QUANTISE_MODE_CHORD), and if so
                 // then check if a valid chord is set (by checking global chord, for arranger)
 
-                if (this->quantise_mode == QUANTISE_MODE_CHORD && get_global_chord_identity().is_valid_chord())
+                if (this->quantise_mode == QUANTISE_MODE_CHORD && get_global_harmony().chord.is_valid_chord())
                     return true;
                 return false;
             }
@@ -413,23 +413,7 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                     // not quantising, so just return the note to play
                     return note_to_play;
 
-                // quantise to nearest chord tone, if chord is set - otherwise fall back to scale quantisation
-                if (this->should_quantise_to_chord()) {
-                    int8_t quantised = quantise_pitch_to_chord(
-                        note_to_play,
-                        12, // nearest chord tone within an octave
-                        this->get_effective_scale_root(),
-                        this->get_effective_scale_number(),
-                        get_global_chord_identity()
-                    );
-                    return is_valid_note(quantised) ? quantised : note_to_play;
-                }
-
-                return quantise_pitch_to_scale(
-                    note_to_play/*+ BPM_CURRENT_BEAT_OF_PHRASE*/,
-                    this->get_effective_scale_root(),
-                    this->get_effective_scale_number()
-                );
+                return this->get_quantiser().apply(note_to_play, this->get_harmony());
             }
 
             #ifdef ENABLE_SCALES
@@ -469,15 +453,20 @@ class MIDIDrumOutput : public MIDIBaseOutput {
                 this->scale_number = scale_number;
             }
 
-            virtual int8_t get_effective_scale_root() {
-                int8_t effective_root = ::get_effective_scale_root(this->scale_root);
-
-                return effective_root;
+            // this output's key (the global one, where it's set to that) with the global chord
+            harmony_t get_harmony() {
+                harmony_setting_t setting;
+                setting.scale.root_note = this->scale_root;
+                setting.scale.scale_number = this->scale_number;
+                return setting.resolve(get_global_harmony());
             }
-            virtual scale_index_t get_effective_scale_number() {
-                scale_index_t effective_scale = ::get_effective_scale_type(this->scale_number);
-
-                return effective_scale;
+            // Chord mode goes to the nearest chord tone within an octave, or to the scale when no chord is set.
+            quantiser_t get_quantiser() {
+                quantiser_t quantiser;
+                quantiser.mode = this->quantise_mode;
+                quantiser.chord_range = 12;
+                quantiser.drop_out_of_range = false;
+                return quantiser;
             }
 
             int get_scale_root() {
