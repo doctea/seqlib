@@ -102,7 +102,7 @@ class FlexiArpOutput : public MIDINoteOutput
         if (should_quantise_to_chord())
             return this->get_harmony().chord_notes().count;
 
-        return PITCHES_PER_SCALE;
+        return this->get_harmony().scale_note_count();      // 7, or 5 in a pentatonic
     }
 
     virtual void on_restart() override {
@@ -249,7 +249,7 @@ class FlexiArpOutput : public MIDINoteOutput
         // otherwise, return the this->degreeth note of the current scale
         int8_t degree_to_use = this->get_degree_mod_result();
 
-        int8_t note_to_play = this->get_harmony().degree_pitch(degree_to_use, octave);
+        int8_t note_to_play = this->get_harmony().scale_note(degree_to_use, octave);
 
         note_to_play = apply_note_limits(
             note_to_play,
