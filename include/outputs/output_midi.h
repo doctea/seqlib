@@ -5,7 +5,6 @@
 #endif
 
 #include <Arduino.h>
-#include <LinkedList.h>
 
 #include "debug.h"
 

@@ -12,7 +12,7 @@
 #include "SinTables.h"
 
 #ifdef ENABLE_SCREEN
-    #include <LinkedList.h>
+    #include <GenericList.h>
 #endif
 
 #include "envelopes/envelopes.h"

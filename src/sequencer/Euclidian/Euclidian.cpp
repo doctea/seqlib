@@ -2,7 +2,6 @@
 #include <Arduino.h>
 //#include "Config.h"
 
-#include <LinkedList.h>
 #include "sequencer/Euclidian.h"
 
 #include "outputs/base_outputs.h"
@@ -157,7 +156,7 @@
 
         for (unsigned int i = 0 ; i < this->get_number_patterns() ; i++) {
             EuclidianPattern *pattern = (EuclidianPattern *)this->get_pattern(i);
-            //LinkedList<FloatParameter*> *pattern_parameters = 
+            //GenericList<FloatParameter*> *pattern_parameters = 
             pattern->getParameters(i);
             //parameter_manager->addParameters(parameters);
             /*for (int i = 0 ; i < pattern_parameters->size() ; i++) {
@@ -356,7 +355,6 @@
             Serial_flush();
         }
 
-        #include "LinkedList.h"
         #include "parameters/Parameter.h"
 
         #include "menuitems_lambda.h"

@@ -123,8 +123,6 @@ lib_deps =
     https://github.com/doctea/midihelpers
     https://github.com/doctea/seqlib
     https://github.com/doctea/Functional-Vlpp      ; patched fork required
-    vortigont/LinkedList
-    ; as needed:
     https://github.com/doctea/parameters            ; ENABLE_PARAMETERS
     https://github.com/doctea/saveloadlib           ; ENABLE_STORAGE
     https://github.com/doctea/mymenu                ; ENABLE_SCREEN

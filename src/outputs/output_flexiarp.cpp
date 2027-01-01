@@ -3,6 +3,9 @@
 #include "shared_debug.h"
 #include "outputs/output_flexiarp.h"
 #include "outputs/output_processor.h"
+#ifdef ENABLE_SCREEN
+    #include "mymenu/menuitems_seed.h"
+#endif
 
 #ifdef ENABLE_SCREEN
 
@@ -148,6 +151,8 @@
         midi_settings_bar->add(mod_degree_item);
 
         midi_settings_bar->on_add();
+
+        menu->add(create_seed_controls(this));      // for the random directions
     }
 #endif
 
