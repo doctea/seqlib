@@ -27,6 +27,7 @@
 
 #include "../Base/Patterns.h"
 #include "../Base/Sequencer.h"
+#include "module_rng.h"
 #include <bpm.h>
 #include <midi_helpers.h>
 
@@ -58,9 +59,20 @@ public:
 
 	AcidPattern(GenericList<BaseOutput*>* available_outputs);
 
-	// Replace the whole pattern with a random one. Call from the main loop, not the clock interrupt.
-	// Does nothing while the pattern is locked.
+	// This pattern's own random source; its position is how many patterns this seed has generated.
+	ModuleRng rng;
+
+	// Replace the whole pattern with the seed's next random one. Call from the main loop, not the clock
+	// interrupt. Does nothing while the pattern is locked.
 	void generate();
+
+	// Go to a seed's first pattern. The same seed and generator settings always give the same patterns.
+	// A locked pattern keeps its notes, and uses the seed once it is unlocked.
+	// (Loading a saved seed uses rng.load_seed() instead, so it never replaces the loaded notes.)
+	virtual void reseed(uint32_t seed) {
+		this->rng.reseed(seed);
+		this->generate();
+	}
 
 	// Edit single steps. `step` wraps at MAX_STEPS.
 	void set_note(uint8_t step, int8_t note, bool accent = false, bool slide = false);
@@ -124,6 +136,8 @@ private:
 	PlaySettings frozen;
 	bool frozen_values_held = false;
 	const PlaySettings& get_play_settings();
+
+	enum RngLane : uint8_t { LANE_FILL, LANE_TIE, LANE_NOTE, LANE_ACCENT, LANE_SLIDE };
 
 	uint8_t flags[MAX_STEPS] = {};
 

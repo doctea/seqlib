@@ -9,6 +9,7 @@
 #endif
 
 #include "debug.h"
+#include "module_rng.h"
 #include <LinkedList.h>
 #include "../Base/Patterns.h"
 #include "../Base/Sequencer.h"
@@ -79,7 +80,7 @@ class TuringMachinePattern : public SimplePattern
     }
     private:
 
-    uint8_t mutation_locks[TIME_SIG_MAX_STEPS_PER_BAR];
+    uint8_t mutation_locks[TIME_SIG_MAX_STEPS_PER_BAR] = {};
     int mutation_lock_count = 4; // how many times a step should be played before it can mutate again
     bool mutation_lock_active = true;
 
@@ -167,12 +168,28 @@ class TuringMachinePattern : public SimplePattern
         mutation_locks[step % this->get_effective_steps()] = 0;
     }
 
+    // this pattern's own random source; its position is the number of steps played
+    enum RngLane : uint8_t { LANE_FLIP, LANE_NOTE };
+    ModuleRng rng;
+
+    // Start again from an empty loop: the same seed then grows the same sequence.
+    // A locked pattern keeps its loop, and uses the seed once it is unlocked.
+    // (Loading a saved seed uses rng.load_seed() instead, so it never clears a loaded loop.)
+    virtual void reseed(uint32_t seed) {
+        this->rng.reseed(seed);
+        if (this->is_locked()) return;
+        for (int i = 0 ; i < MAX_STEPS ; i++) {
+            this->events[i].velocity = 0;
+            this->mutation_locks[i] = 0;
+        }
+    }
+
     virtual bool flipacoin() {
-        float r = random(10000) / 10000.0f;
-        return r < effective_probability;
+        return this->rng.unit(LANE_FLIP) < effective_probability;
     }
 
     virtual void process_step(int step) override {
+        this->rng.advance();
 
         SimplePattern::process_step(step);
         
@@ -192,7 +209,7 @@ class TuringMachinePattern : public SimplePattern
             if (current_state) {
                 this->unset_event_for_tick(step * TICKS_PER_STEP);
             } else {
-                int8_t new_note = random(MIDI_NUM_NOTES);
+                int8_t new_note = this->rng.range(0, MIDI_NUM_NOTES, LANE_NOTE);
                 this->set_event_for_tick(step * TICKS_PER_STEP, new_note, MIDI_MAX_VELOCITY, 1);
             }
             if (is_mutation_lock_active()) this->lock_step(step);
@@ -217,7 +234,14 @@ class TuringMachinePattern : public SimplePattern
 
         virtual void add_saveable_settings(int pattern_index) override {
             SimplePattern::add_saveable_settings(pattern_index);
-            
+
+            register_setting(new LSaveableSetting<uint32_t>(
+                "Seed",
+                "TuringMachinePattern",
+                nullptr,
+                [=](uint32_t value) -> void { this->rng.load_seed(value); },
+                [=]() -> uint32_t { return this->rng.get_seed(); }
+            ), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
             register_setting(new VarSetting<int16_t>("duration", "TuringMachinePattern", &this->current_duration), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
             register_setting(new VarSetting<float>("probability", "TuringMachinePattern", &this->probability), SL_SCOPE_SCENE | SL_SCOPE_CLIP | SL_SCOPE_PROJECT);
 

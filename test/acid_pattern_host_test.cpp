@@ -152,5 +152,51 @@ int main() {
 		rig.pattern->generate();
 		check("generate does nothing while locked", rig.run(0, 96), before);
 	}
+	{
+		// Same id, as when a project is loaded again: the seed decides everything.
+		Rig a(16), b(16);
+		a.pattern->rng.set_id(1);
+		b.pattern->rng.set_id(1);
+		const auto play = [](Rig& rig) {
+			rig.run(0, 96);		// a note may be tied across the loop
+			return rig.run(0, 96);
+		};
+		a.pattern->reseed(42);
+		const std::string first = play(a);
+		a.pattern->generate();
+		const std::string second = play(a);
+		assert(first != second);
+
+		b.pattern->reseed(42);
+		for (int i = 0; i < 10; ++i) random(0, 100);		// someone else using the global source
+		check("same seed, same first pattern", play(b), first);
+		b.pattern->generate();
+		check("same seed, same second pattern", play(b), second);
+		b.pattern->reseed(42);
+		check("restart goes back to the first", play(b), first);
+
+		b.pattern->reseed(43);
+		assert(play(b) != first);
+		b.pattern->rng.set_id(2);
+		b.pattern->reseed(42);
+		assert(play(b) != first);
+		printf("ok   another seed or id gives another pattern\n");
+
+		a.pattern->reseed(42);
+		a.pattern->rng.load_seed(99);
+		check("loading a seed keeps the notes", play(a), first);
+
+		a.pattern->set_locked(true);
+		a.pattern->reseed(43);
+		check("reseeding while locked keeps the notes", play(a), first);
+		a.pattern->set_locked(false);
+		a.pattern->reseed(42);
+		a.pattern->generator.accent = 0;
+		a.pattern->reseed(42);
+		std::string no_accents = play(a), expected = first;
+		for (size_t at; (at = expected.find("/127")) != std::string::npos; )
+			expected.replace(at, 4, "/70");
+		check("changing the accent chance changes only accents", no_accents, expected);
+	}
 	return 0;
 }

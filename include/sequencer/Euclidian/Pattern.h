@@ -242,13 +242,13 @@ class EuclidianPattern : public SimplePattern, public DirectControlHost
         }
     }*/
 
-    virtual void mutate() {
+    // roll: 0-99, chosen by the caller (the sequencer owns the random source)
+    virtual void mutate(int r) {
         if (this->is_locked()) {
             //if (Serial) { Serial.println("pattern is locked, skipping mutate"); Serial.flush(); }
             return;
         }
         //if (Serial) Serial.println("mutate the pattern!");
-        int r = random(0, 100);
         if (r > 50) {
             if (r > 75) {
                 this->set_pulses(this->get_pulses() + 1);
