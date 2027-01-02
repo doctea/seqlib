@@ -2,7 +2,9 @@
 #include "sequencer/Base/Sequencer.h"
 #include "sequencer/Base/Patterns.h"
 #include <debug.h>
-#include "menu_messages.h"
+#ifdef ENABLE_SCREEN
+    #include "menu_messages.h"      // from mymenu, which is only a dependency when there is a screen
+#endif
 
 #ifdef ENABLE_SHUFFLE
     #include "sequencer/shuffle.h"
